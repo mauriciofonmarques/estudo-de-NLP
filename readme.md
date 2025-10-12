@@ -23,4 +23,7 @@ python analise_literaria.py
 
 O comportamento esperado do script em sua primeira execução inclui o download automático dos corpora e modelos necessários do NLTK, como o corpus Gutenberg, o corpus de resenhas de filmes para o treinamento do modelo de sentimento, e os modelos de tokenização e etiquetagem. Este procedimento de configuração inicial garante que o ambiente de execução possua todos os componentes necessários.
 
+
 Subsequentemente, o script procederá com a análise sequencial das obras literárias pré-definidas. Para cada obra, um relatório completo em formato Markdown será gerado e salvo no diretório do projeto. Estes relatórios contêm a sumarização do enredo, a análise de termos mais frequentes, a avaliação de sentimento e a caracterização dos personagens. Uma documentação pormenorizada da metodologia e da implementação de cada etapa analítica, incluindo o pré-processamento de dados, a extração de características e a lógica de modelagem, encontra-se disponível no notebook Jupyter (.ipynb) que integra este projeto.
+
+Obs.: No repositório já constam os arquivos resultantes do processo.
