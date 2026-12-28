@@ -71,6 +71,10 @@
     .nav-links a:hover { color: var(--accent-bright); }
 
     .header-right { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-switch { display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: rgba(7, 10, 24, 0.85); }
+    .lang-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
+    .lang-btn.active { background: rgba(99, 102, 241, 0.25); color: var(--accent-bright); }
+    .lang-btn:hover:not(.active) { color: var(--text); }
     .pill {
       font-size: 0.68rem; letter-spacing: 0.11em; text-transform: uppercase;
       padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; text-decoration: none;
@@ -328,6 +332,10 @@
       <a href="#comparativo">06 3 Livros</a>
     </nav>
     <div class="header-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
       <span class="pill pill-indigo">Gutenberg · NLTK + VADER</span>
       <a class="pill pill-bw" href="https://github.com/mauriciofonmarques/estudo-de-NLP" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
@@ -1289,6 +1297,85 @@ new Chart(booksComparisonCtx, {
     }
   }
 });
+
+// PT / EN Language Switcher (default PT; supports ?lang=en and localStorage)
+(function initI18n() {
+  if (typeof document.createTreeWalker !== "function" || typeof window === "undefined" || !window.location) return;
+  const MAP_TEXT = {
+    "· PLN": "· NLP",
+    "01 Frequência": "01 Frequency",
+    "02 Dispersão": "02 Dispersion",
+    "03 Sentimento": "03 Sentiment",
+    "04 Arco": "04 Arc",
+    "05 Adjetivos": "05 Adjectives",
+    "06 3 Livros": "06 3 Books",
+    "Ensaio Computacional · Corpus Gutenberg (NLTK · POS Tagging · VADER)": "Computational Essay · Gutenberg Corpus (NLTK · POS Tagging · VADER)",
+    "Explorar o pipeline ↓": "Explore pipeline ↓",
+    "Ver comparativo dos 3 livros": "Compare all 3 books",
+    "Código no GitHub ↗": "GitHub Code ↗",
+    "Sentimento Geral": "Overall Sentiment",
+    "Sentimento do Final": "Ending Sentiment",
+    "Personagem": "Character",
+    "Adjetivos (JJ*)": "Adjectives (JJ*)",
+    "Obra": "Book",
+    "Tokens": "Tokens",
+    "Sentenças": "Sentences",
+    "Positivo": "Positive",
+    "Neutro": "Neutral",
+    "Negativo": "Negative"
+  };
+
+  const HERO_H1_PT = 'Quando a literatura revela sua <span class="serif">geometria oculta</span> em 260 mil palavras.';
+  const HERO_H1_EN = 'When literature reveals its <span class="serif">hidden geometry</span> across 260 thousand words.';
+  const HERO_LEAD_PT = document.querySelector(".hero-lead") ? document.querySelector(".hero-lead").innerHTML : "";
+  const HERO_LEAD_EN = 'Using Natural Language Processing, every metric in this study was extracted directly from a deterministic run over the Gutenberg corpus — centering on <strong>Moby Dick</strong> (260,819 tokens; 10,059 sentences) contrasted against <em>Sense and Sensibility</em> and <em>Alice\'s Adventures in Wonderland</em>.';
+  const TITLE_PT = document.title;
+  const TITLE_EN = "MaurícioLab · Literary Analysis with NLP (Moby Dick & Gutenberg Corpus)";
+
+  const textNodes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      const p = node.parentElement;
+      if (!p || ["SCRIPT", "STYLE", "CODE"].includes(p.tagName)) return NodeFilter.FILTER_REJECT;
+      const t = node.nodeValue.trim();
+      return t && Object.prototype.hasOwnProperty.call(MAP_TEXT, t) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  let n;
+  while ((n = walker.nextNode())) {
+    const raw = n.nodeValue;
+    const trimmed = raw.trim();
+    const lead = raw.slice(0, raw.indexOf(trimmed));
+    const trail = raw.slice(raw.indexOf(trimmed) + trimmed.length);
+    textNodes.push({ node: n, pt: raw, en: lead + MAP_TEXT[trimmed] + trail });
+  }
+
+  function applyLang(lang) {
+    const isEn = lang === "en";
+    document.documentElement.lang = isEn ? "en" : "pt-BR";
+    document.title = isEn ? TITLE_EN : TITLE_PT;
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lang === (isEn ? "en" : "pt"));
+    });
+    textNodes.forEach((item) => { item.node.nodeValue = isEn ? item.en : item.pt; });
+    const h1 = document.querySelector(".hero h1");
+    if (h1) h1.innerHTML = isEn ? HERO_H1_EN : HERO_H1_PT;
+    const lead = document.querySelector(".hero-lead");
+    if (lead && HERO_LEAD_PT) lead.innerHTML = isEn ? HERO_LEAD_EN : HERO_LEAD_PT;
+    try { localStorage.setItem("mauriciolab_lang", isEn ? "en" : "pt"); } catch (_e) {}
+    const url = new URL(window.location.href);
+    if (isEn) url.searchParams.set("lang", "en"); else url.searchParams.delete("lang");
+    window.history.replaceState({}, "", url.toString());
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((b) => {
+    b.addEventListener("click", () => applyLang(b.dataset.lang));
+  });
+
+  const qLang = new URLSearchParams(window.location.search).get("lang");
+  const saved = (() => { try { return localStorage.getItem("mauriciolab_lang"); } catch (_e) { return null; } })();
+  if (qLang === "en" || (!qLang && saved === "en")) applyLang("en");
+})();
 </script>
 </body>
 </html>
