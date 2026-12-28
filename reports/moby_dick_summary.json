@@ -1,0 +1,466 @@
+{
+  "fileid": "melville-moby_dick.txt",
+  "book_title": "Moby Dick",
+  "sentiment_method": "VADER (nltk.sentiment.SentimentIntensityAnalyzer)",
+  "top_terms": [
+    {
+      "term": "whale",
+      "count": 1226
+    },
+    {
+      "term": "one",
+      "count": 921
+    },
+    {
+      "term": "like",
+      "count": 647
+    },
+    {
+      "term": "upon",
+      "count": 566
+    },
+    {
+      "term": "man",
+      "count": 527
+    },
+    {
+      "term": "ship",
+      "count": 518
+    },
+    {
+      "term": "ahab",
+      "count": 511
+    },
+    {
+      "term": "ye",
+      "count": 472
+    },
+    {
+      "term": "sea",
+      "count": 455
+    },
+    {
+      "term": "old",
+      "count": 450
+    }
+  ],
+  "overall_sentiment": {
+    "pos_pct": 31.12,
+    "neu_pct": 42.32,
+    "neg_pct": 26.56,
+    "mean_compound": 0.0269,
+    "sentence_count": 10059,
+    "label": "Neutro"
+  },
+  "ending_sentiment": {
+    "pos_pct": 24.95,
+    "neu_pct": 48.11,
+    "neg_pct": 26.94,
+    "mean_compound": -0.0116,
+    "sentence_count": 1006,
+    "label": "Neutro"
+  },
+  "character_sentiment": {
+    "Ahab": {
+      "pos_pct": 31.3,
+      "neu_pct": 29.83,
+      "neg_pct": 38.87,
+      "mean_compound": -0.0423,
+      "sentence_count": 476,
+      "label": "Neutro"
+    },
+    "Queequeg": {
+      "pos_pct": 38.98,
+      "neu_pct": 27.97,
+      "neg_pct": 33.05,
+      "mean_compound": 0.0528,
+      "sentence_count": 236,
+      "label": "Positivo"
+    },
+    "Starbuck": {
+      "pos_pct": 29.26,
+      "neu_pct": 30.32,
+      "neg_pct": 40.43,
+      "mean_compound": -0.0492,
+      "sentence_count": 188,
+      "label": "Neutro"
+    },
+    "Ishmael": {
+      "pos_pct": 26.32,
+      "neu_pct": 52.63,
+      "neg_pct": 21.05,
+      "mean_compound": 0.057,
+      "sentence_count": 19,
+      "label": "Positivo"
+    },
+    "Stubb": {
+      "pos_pct": 38.98,
+      "neu_pct": 29.66,
+      "neg_pct": 31.36,
+      "mean_compound": 0.0573,
+      "sentence_count": 236,
+      "label": "Positivo"
+    }
+  },
+  "lexical_dispersion_bins": {
+    "labels": [
+      "0-17%",
+      "17-33%",
+      "33-50%",
+      "50-67%",
+      "67-83%",
+      "83-100%"
+    ],
+    "series": {
+      "Ahab": [
+        19,
+        106,
+        69,
+        22,
+        66,
+        229
+      ],
+      "whale": [
+        111,
+        229,
+        196,
+        358,
+        205,
+        127
+      ],
+      "sea": [
+        89,
+        59,
+        83,
+        67,
+        53,
+        104
+      ],
+      "ship": [
+        78,
+        85,
+        100,
+        79,
+        80,
+        96
+      ]
+    }
+  },
+  "character_adjectives": {
+    "Ahab": [
+      {
+        "adjective": "old",
+        "count": 19
+      },
+      {
+        "adjective": "wild",
+        "count": 5
+      },
+      {
+        "adjective": "cried",
+        "count": 5
+      },
+      {
+        "adjective": "full",
+        "count": 4
+      },
+      {
+        "adjective": "such",
+        "count": 4
+      }
+    ],
+    "Queequeg": [
+      {
+        "adjective": "poor",
+        "count": 12
+      },
+      {
+        "adjective": "great",
+        "count": 6
+      },
+      {
+        "adjective": "good",
+        "count": 4
+      },
+      {
+        "adjective": "particular",
+        "count": 3
+      },
+      {
+        "adjective": "last",
+        "count": 3
+      }
+    ],
+    "Starbuck": [
+      {
+        "adjective": "cried",
+        "count": 12
+      },
+      {
+        "adjective": "poor",
+        "count": 4
+      },
+      {
+        "adjective": "lower",
+        "count": 4
+      },
+      {
+        "adjective": "chief",
+        "count": 3
+      },
+      {
+        "adjective": "long",
+        "count": 3
+      }
+    ],
+    "Ishmael": [
+      {
+        "adjective": "dear",
+        "count": 1
+      },
+      {
+        "adjective": "sure",
+        "count": 1
+      },
+      {
+        "adjective": "last",
+        "count": 1
+      },
+      {
+        "adjective": "same",
+        "count": 1
+      },
+      {
+        "adjective": "magnanimous",
+        "count": 1
+      }
+    ],
+    "Stubb": [
+      {
+        "adjective": "second",
+        "count": 6
+      },
+      {
+        "adjective": "old",
+        "count": 4
+      },
+      {
+        "adjective": "cried",
+        "count": 4
+      },
+      {
+        "adjective": "poor",
+        "count": 4
+      },
+      {
+        "adjective": "little",
+        "count": 3
+      }
+    ]
+  },
+  "sentiment_arc": [
+    {
+      "window": 1,
+      "label": "0-5%",
+      "mean_compound": 0.0283,
+      "pos_pct": 26.1,
+      "neu_pct": 54.38,
+      "neg_pct": 19.52,
+      "sentence_count": 502
+    },
+    {
+      "window": 2,
+      "label": "5-10%",
+      "mean_compound": 0.0708,
+      "pos_pct": 38.97,
+      "neu_pct": 34.99,
+      "neg_pct": 26.04,
+      "sentence_count": 503
+    },
+    {
+      "window": 3,
+      "label": "10-15%",
+      "mean_compound": 0.0668,
+      "pos_pct": 36.98,
+      "neu_pct": 37.57,
+      "neg_pct": 25.45,
+      "sentence_count": 503
+    },
+    {
+      "window": 4,
+      "label": "15-20%",
+      "mean_compound": 0.0067,
+      "pos_pct": 27.04,
+      "neu_pct": 46.32,
+      "neg_pct": 26.64,
+      "sentence_count": 503
+    },
+    {
+      "window": 5,
+      "label": "20-25%",
+      "mean_compound": 0.0954,
+      "pos_pct": 38.77,
+      "neu_pct": 37.77,
+      "neg_pct": 23.46,
+      "sentence_count": 503
+    },
+    {
+      "window": 6,
+      "label": "25-30%",
+      "mean_compound": 0.0857,
+      "pos_pct": 32.6,
+      "neu_pct": 49.5,
+      "neg_pct": 17.89,
+      "sentence_count": 503
+    },
+    {
+      "window": 7,
+      "label": "30-35%",
+      "mean_compound": 0.007,
+      "pos_pct": 21.47,
+      "neu_pct": 57.65,
+      "neg_pct": 20.87,
+      "sentence_count": 503
+    },
+    {
+      "window": 8,
+      "label": "35-40%",
+      "mean_compound": -0.0596,
+      "pos_pct": 30.02,
+      "neu_pct": 32.6,
+      "neg_pct": 37.38,
+      "sentence_count": 503
+    },
+    {
+      "window": 9,
+      "label": "40-45%",
+      "mean_compound": 0.0584,
+      "pos_pct": 34.0,
+      "neu_pct": 39.36,
+      "neg_pct": 26.64,
+      "sentence_count": 503
+    },
+    {
+      "window": 10,
+      "label": "45-50%",
+      "mean_compound": 0.026,
+      "pos_pct": 36.58,
+      "neu_pct": 34.79,
+      "neg_pct": 28.63,
+      "sentence_count": 503
+    },
+    {
+      "window": 11,
+      "label": "50-55%",
+      "mean_compound": 0.012,
+      "pos_pct": 30.62,
+      "neu_pct": 40.95,
+      "neg_pct": 28.43,
+      "sentence_count": 503
+    },
+    {
+      "window": 12,
+      "label": "55-60%",
+      "mean_compound": -0.0002,
+      "pos_pct": 31.61,
+      "neu_pct": 35.98,
+      "neg_pct": 32.41,
+      "sentence_count": 503
+    },
+    {
+      "window": 13,
+      "label": "60-65%",
+      "mean_compound": 0.042,
+      "pos_pct": 34.99,
+      "neu_pct": 35.39,
+      "neg_pct": 29.62,
+      "sentence_count": 503
+    },
+    {
+      "window": 14,
+      "label": "65-70%",
+      "mean_compound": 0.0444,
+      "pos_pct": 36.38,
+      "neu_pct": 35.39,
+      "neg_pct": 28.23,
+      "sentence_count": 503
+    },
+    {
+      "window": 15,
+      "label": "70-75%",
+      "mean_compound": 0.025,
+      "pos_pct": 28.83,
+      "neu_pct": 43.94,
+      "neg_pct": 27.24,
+      "sentence_count": 503
+    },
+    {
+      "window": 16,
+      "label": "75-80%",
+      "mean_compound": 0.0728,
+      "pos_pct": 33.8,
+      "neu_pct": 43.14,
+      "neg_pct": 23.06,
+      "sentence_count": 503
+    },
+    {
+      "window": 17,
+      "label": "80-85%",
+      "mean_compound": -0.0119,
+      "pos_pct": 29.22,
+      "neu_pct": 39.96,
+      "neg_pct": 30.82,
+      "sentence_count": 503
+    },
+    {
+      "window": 18,
+      "label": "85-90%",
+      "mean_compound": -0.0079,
+      "pos_pct": 24.45,
+      "neu_pct": 50.5,
+      "neg_pct": 25.05,
+      "sentence_count": 503
+    },
+    {
+      "window": 19,
+      "label": "90-95%",
+      "mean_compound": -0.0139,
+      "pos_pct": 26.04,
+      "neu_pct": 46.12,
+      "neg_pct": 27.83,
+      "sentence_count": 503
+    },
+    {
+      "window": 20,
+      "label": "95-100%",
+      "mean_compound": -0.0093,
+      "pos_pct": 23.86,
+      "neu_pct": 50.1,
+      "neg_pct": 26.04,
+      "sentence_count": 503
+    }
+  ],
+  "book_stats": {
+    "fileid": "melville-moby_dick.txt",
+    "book_title": "Moby Dick",
+    "total_tokens": 260819,
+    "alpha_tokens": 218361,
+    "unique_vocab": 16948,
+    "ttr": 0.0776,
+    "sentence_count": 10059,
+    "mean_sentence_length": 25.93,
+    "pos_pct": 31.12,
+    "neu_pct": 42.32,
+    "neg_pct": 26.56,
+    "mean_compound": 0.0269,
+    "character_mentions_total": 1238,
+    "character_mention_density_per_1k": 5.67,
+    "character_counts": {
+      "Ahab": 511,
+      "Queequeg": 252,
+      "Starbuck": 198,
+      "Ishmael": 20,
+      "Stubb": 257
+    }
+  }
+}

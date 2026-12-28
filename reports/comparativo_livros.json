@@ -1,0 +1,74 @@
+{
+  "books": [
+    {
+      "fileid": "melville-moby_dick.txt",
+      "book_title": "Moby Dick",
+      "total_tokens": 260819,
+      "alpha_tokens": 218361,
+      "unique_vocab": 16948,
+      "ttr": 0.0776,
+      "sentence_count": 10059,
+      "mean_sentence_length": 25.93,
+      "pos_pct": 31.12,
+      "neu_pct": 42.32,
+      "neg_pct": 26.56,
+      "mean_compound": 0.0269,
+      "character_mentions_total": 1238,
+      "character_mention_density_per_1k": 5.67,
+      "character_counts": {
+        "Ahab": 511,
+        "Queequeg": 252,
+        "Starbuck": 198,
+        "Ishmael": 20,
+        "Stubb": 257
+      }
+    },
+    {
+      "fileid": "austen-sense.txt",
+      "book_title": "Razão e Sensibilidade",
+      "total_tokens": 141576,
+      "alpha_tokens": 120733,
+      "unique_vocab": 6283,
+      "ttr": 0.052,
+      "sentence_count": 4999,
+      "mean_sentence_length": 28.32,
+      "pos_pct": 49.09,
+      "neu_pct": 25.73,
+      "neg_pct": 25.19,
+      "mean_compound": 0.1684,
+      "character_mentions_total": 1874,
+      "character_mention_density_per_1k": 15.52,
+      "character_counts": {
+        "Elinor": 685,
+        "Marianne": 566,
+        "Willoughby": 216,
+        "Edward": 263,
+        "Brandon": 144
+      }
+    },
+    {
+      "fileid": "carroll-alice.txt",
+      "book_title": "Alice no País das Maravilhas",
+      "total_tokens": 34110,
+      "alpha_tokens": 27333,
+      "unique_vocab": 2569,
+      "ttr": 0.094,
+      "sentence_count": 1703,
+      "mean_sentence_length": 20.03,
+      "pos_pct": 30.24,
+      "neu_pct": 44.74,
+      "neg_pct": 25.01,
+      "mean_compound": 0.029,
+      "character_mentions_total": 620,
+      "character_mention_density_per_1k": 22.68,
+      "character_counts": {
+        "Alice": 398,
+        "Hatter": 56,
+        "Queen": 75,
+        "Rabbit": 51,
+        "Dormouse": 40
+      }
+    }
+  ],
+  "chart_file": "comparativo_livros.png"
+}

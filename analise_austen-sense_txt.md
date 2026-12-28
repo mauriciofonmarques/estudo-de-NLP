@@ -1,6 +1,6 @@
 # Raio-X do Livro: Razão e Sensibilidade
 
-Este documento apresenta uma análise computacional profunda do romance "Razão e Sensibilidade", extraindo insights sobre seu tema, linguagem, personagens e estrutura emocional sem a necessidade de leitura prévia.
+Este documento apresenta uma análise computacional do romance "Razão e Sensibilidade", extraindo insights sobre tema, léxico, estrutura emocional (VADER) e caracterização de personagens.
 
 ### 1. Resumo do Tema Central
 
@@ -14,7 +14,7 @@ Isso sugere que o núcleo da narrativa envolve as complexidades dos relacionamen
 
 Aqui estão os termos de conteúdo mais recorrentes e como eles são tipicamente utilizados na obra:
 
-1. **elinor**:
+1. **elinor** (685 ocorrências):
 ```
 Exibindo 5 de 685 ocorrências:
 avoid a breach with their brother . Elinor , this eldest daughter , whose advi
@@ -23,7 +23,7 @@ d her mother was strikingly great . Elinor saw , with concern , the excess of
 r admitting consolation in future . Elinor , too , was deeply afflicted ; but 
 at he loved her daughter , and that Elinor returned the partiality . It was co
 ```
-2. **could**:
+2. **could** (578 ocorrências):
 ```
 Exibindo 5 de 578 ocorrências:
 egree of solid comfort which his age could receive ; and the cheerfulness of th
@@ -32,7 +32,7 @@ e strength and urgency which illness could command , the interest of his mother
 ly easy . Three thousand pounds ! he could spare so considerable a sum with lit
  child and their attendants . No one could dispute her right to come ; the hous
 ```
-3. **marianne**:
+3. **marianne** (566 ocorrências):
 ```
 Exibindo 5 de 566 ocorrências:
  had resolved never to be taught . Marianne ' s abilities were , in many respe
@@ -41,7 +41,7 @@ hing . " In a few months , my dear Marianne ." said she , " Elinor will , in a
 d ' s heart . But you look grave , Marianne ; do you disapprove your sister ' 
 er ' s choice ?" " Perhaps ," said Marianne , " I may consider it with some su
 ```
-4. **mrs**:
+4. **mrs** (530 ocorrências):
 ```
 Exibindo 5 de 530 ocorrências:
  . The constant attention of Mr . and Mrs . Henry Dashwood to his wishes , whic
@@ -50,7 +50,7 @@ as his father ' s funeral over , than Mrs . John Dashwood , without sending any
  much the greater , and to a woman in Mrs . Dashwood ' s situation , with only 
  her a source of immoveable disgust . Mrs . John Dashwood had never been a favo
 ```
-5. **would**:
+5. **would** (515 ocorrências):
 ```
 Exibindo 5 de 515 ocorrências:
 capable of generosity .-- " Yes , he would give them three thousand pounds : it
@@ -59,7 +59,7 @@ t would be liberal and handsome ! It would be enough to make them completely ea
 , on the arrival of the latter , she would have quitted the house for ever , ha
 the fortune of their dear little boy would be impoverishing him to the most dre
 ```
-6. **said**:
+6. **said** (397 ocorrências):
 ```
 Exibindo 5 de 397 ocorrências:
 little boy --" " Why , to be sure ," said her husband , very gravely , " that 
@@ -68,7 +68,7 @@ nsent to this plan . " To be sure ," said she , " it is better than parting wi
 t to them ; and then one of them was said to have died , and afterwards it tur
 t . Her income was not her own , she said , with such perpetual claims on it ;
 ```
-7. **every**:
+7. **every** (377 ocorrências):
 ```
 Exibindo 5 de 377 ocorrências:
 ut from goodness of heart , gave him every degree of solid comfort which his ag
@@ -77,7 +77,7 @@ ut from goodness of heart , gave him every degree of solid comfort which his ag
  seeking increase of wretchedness in every reflection that could afford it , an
 us business ; it comes over and over every year , and there is no getting rid o
 ```
-8. **one**:
+8. **one** (331 ocorrências):
 ```
 Exibindo 5 de 331 ocorrências:
 er marriage , Mr . Henry Dashwood had one son : by his present lady , three dau
@@ -86,7 +86,7 @@ h her child and their attendants . No one could dispute her right to come ; the
 r mother had yet to learn ; and which one of her sisters had resolved never to 
  was talking of , I dare say ; ten to one but he was light - headed at the time
 ```
-9. **much**:
+9. **much** (290 ocorrências):
 ```
 Exibindo 5 de 290 ocorrências:
 ke almost every other will , gave as much disappointment as pleasure . He was 
@@ -95,7 +95,7 @@ the indelicacy of her conduct was so much the greater , and to a woman in Mrs
 arianne ' s romance , without having much of her sense , she did not , at thir
 ivility ; and by her husband with as much kindness as he could feel towards an
 ```
-10. **must**:
+10. **must** (283 ocorrências):
 ```
 Exibindo 5 de 283 ocorrências:
 uation , with only common feelings , must have been highly unpleasing ;-- but 
@@ -104,30 +104,34 @@ happiness itself . But in sorrow she must be equally carried away by her fancy
 romise , therefore , was given , and must be performed . Something must be don
  , and must be performed . Something must be done for them whenever they leave
 ```
-### 3. Análise de Sentimento
+### 3. Análise de Sentimento (VADER)
 
-* **Sentimento Geral do Livro**: **Negativo** (Score: -0.38)
+* **Sentimento Geral do Livro**: **Positivo** (Compound médio: +0.1684 | Pos: 49.09%, Neu: 25.73%, Neg: 25.19%)
 * **Sentimento dos Personagens**:
-  * **Elinor**: **Negativo** (Score: -0.32).
-  * **Marianne**: **Negativo** (Score: -0.33).
-  * **Willoughby**: **Negativo** (Score: -0.23).
-  * **Edward**: **Negativo** (Score: -0.36).
-  * **Brandon**: **Negativo** (Score: -0.21).
-* **Sentimento do Final da História**: **Triste** (Score: -0.30)
+  * **Elinor** (670 sentenças): **Positivo** (Compound médio: +0.1844 | Pos: 55.37%, Neu: 14.18%, Neg: 30.45%).
+  * **Marianne** (537 sentenças): **Positivo** (Compound médio: +0.1619 | Pos: 54.38%, Neu: 11.17%, Neg: 34.45%).
+  * **Willoughby** (208 sentenças): **Positivo** (Compound médio: +0.2357 | Pos: 57.69%, Neu: 15.87%, Neg: 26.44%).
+  * **Edward** (252 sentenças): **Positivo** (Compound médio: +0.2487 | Pos: 60.71%, Neu: 11.90%, Neg: 27.38%).
+  * **Brandon** (142 sentenças): **Positivo** (Compound médio: +0.3696 | Pos: 67.61%, Neu: 21.13%, Neg: 11.27%).
+* **Sentimento do Final da História (últimos 10%)**: **Positivo** (Compound médio: +0.2051 | Pos: 53.40%, Neu: 19.20%, Neg: 27.40%)
 
-### 4. Distribuição das Palavras
+### 4. Distribuição das Palavras e Arco Emocional
 
 O gráfico de dispersão mostra onde os personagens e temas centrais são mencionados ao longo do livro.
 
 ![Gráfico de Dispersão para Razão e Sensibilidade](dispersao_austen-sense_txt.png)
 
+O arco de sentimento (20 janelas percentuais) evidencia a trajetória do compound médio VADER do início ao desfecho.
+
+![Arco de Sentimento para Razão e Sensibilidade](arco_sentimento_austen-sense_txt.png)
+
 ### 5. Personalidade dos Personagens Principais
 
-* **Elinor**: Com base nos adjetivos mais associados a 'Elinor' em 'Razão e Sensibilidade' — tais como *s, .", great, ", little* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura jovem, talvez ingênua ou em processo de amadurecimento. imponente, experiente e de grande importância na trama. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
-* **Marianne**: Com base nos adjetivos mais associados a 'Marianne' em 'Razão e Sensibilidade' — tais como *s, ", dear, .--, first* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura de bom caráter e virtuosa. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
-* **Willoughby**: Com base nos adjetivos mais associados a 'Willoughby' em 'Razão e Sensibilidade' — tais como *s, little, such, present, poor* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura marcada pelo sofrimento ou pela melancolia. jovem, talvez ingênua ou em processo de amadurecimento. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
-* **Edward**: Com base nos adjetivos mais associados a 'Edward' em 'Razão e Sensibilidade' — tais como *s, own, such, poor, .--* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura marcada pelo sofrimento ou pela melancolia. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
-* **Brandon**: Com base nos adjetivos mais associados a 'Brandon' em 'Razão e Sensibilidade' — tais como *s, ", .--, much, great* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura imponente, experiente e de grande importância na trama. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
+* **Elinor**: Com base nos adjetivos mais associados a 'Elinor' em 'Razão e Sensibilidade' — tais como *such, little, much, dear, more* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura de bom caráter e virtuosa e jovem, talvez ingênua ou em processo de amadurecimento. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
+* **Marianne**: Com base nos adjetivos mais associados a 'Marianne' em 'Razão e Sensibilidade' — tais como *first, few, dear, great, better* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura de bom caráter e virtuosa e imponente, experiente e de grande importância na trama. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
+* **Willoughby**: Com base nos adjetivos mais associados a 'Willoughby' em 'Razão e Sensibilidade' — tais como *such, present, poor, own, first* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura marcada pelo sofrimento ou pela melancolia. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
+* **Edward**: Com base nos adjetivos mais associados a 'Edward' em 'Razão e Sensibilidade' — tais como *such, poor, own, much, other* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura marcada pelo sofrimento ou pela melancolia. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
+* **Brandon**: Com base nos adjetivos mais associados a 'Brandon' em 'Razão e Sensibilidade' — tais como *great, much, old, boisterous, anxious* — podemos inferir traços importantes de sua personalidade. Esses termos sugerem que o personagem é percebido pelo narrador e por outros personagens como uma figura imponente, experiente e de grande importância na trama. A recorrência desses adjetivos molda a forma como o leitor o vê, construindo sua imagem ao longo da narrativa.
 
 ---
-Este raio-x, gerado por algoritmos, oferece uma visão estruturada e quantitativa da obra, revelando padrões que complementam e aprofundam a experiência de um leitor humano.
+Este raio-x, gerado por algoritmos, oferece uma visão estruturada e quantitativa da obra, revelando padrões que complementam a leitura humana.

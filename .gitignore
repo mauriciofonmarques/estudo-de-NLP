@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+SMSSpamCollection
+readme
+*.zip
+.pytest_cache/
+nltk_data/
