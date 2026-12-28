@@ -1,681 +1,1294 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="scroll-smooth">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Infográfico de Análise Literária com PLN — Moby Dick &amp; Comparativo Gutenberg</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f8fafc;
-            font-family: 'Roboto', sans-serif;
-            color: #073B4C;
-        }
-        h1, h2, h3 {
-            font-family: 'Poppins', sans-serif;
-        }
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 820px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 320px;
-            max-height: 420px;
-        }
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 380px;
-            }
-        }
-        .stat-card {
-            background-color: white;
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-            padding: 1.5rem;
-            text-align: center;
-        }
-        .flowchart-step {
-            background-color: white;
-            border: 2px solid #118AB2;
-            color: #073B4C;
-        }
-        .flowchart-arrow {
-            color: #118AB2;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MaurícioLab · Análise Literária com PLN (Moby Dick &amp; Corpus Gutenberg)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      /* Deep Midnight Literary Navy Editorial Palette (distinct from MaurícioLab green) */
+      --bg: #070a18;
+      --surface: #0d1229;
+      --card: rgba(17, 23, 49, 0.92);
+      --border: rgba(226, 232, 240, 0.12);
+      --border-accent: rgba(99, 102, 241, 0.44);
+      --text: #f3f5fc;
+      --muted: #9da8c4;
+      --bone: #e2e7f5;
+      --accent: #6366f1;
+      --accent-bright: #818cf8;
+      --accent-sky: #38bdf8;
+      --accent-deep: #1e1b4b;
+      --pos: #34d399;
+      --neu: #9ca8a1;
+      --neg: #fb7185;
+      --amber: #fbbf24;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; overflow-x: hidden; position: relative; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+    .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; color: var(--accent-bright); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; color: var(--accent-sky); background: rgba(56, 189, 248, 0.08); padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(56, 189, 248, 0.18); }
+
+    /* Atmospheric Overlays */
+    #bg-canvas {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      z-index: 0; pointer-events: none; opacity: 0.65;
+    }
+    .film-grain {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.045;
+      background-image: radial-gradient(rgba(244, 244, 241, 0.8) 0.5px, transparent 0.5px);
+      background-size: 3px 3px;
+    }
+    .vignette {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(2, 4, 3, 0.78) 100%);
+    }
+
+    /* Fixed Glass Header */
+    .top-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 9, 7, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.03em; font-size: 1.06rem; text-decoration: none; color: inherit; white-space: nowrap; }
+    .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bright); box-shadow: 0 0 14px var(--accent); animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.3); } }
+
+    .nav-links { display: flex; align-items: center; gap: 12px; font-size: 0.78rem; color: var(--muted); flex-wrap: nowrap; white-space: nowrap; }
+    .nav-links a { text-decoration: none; color: inherit; transition: color 0.15s; white-space: nowrap; }
+    .nav-links a:hover { color: var(--accent-bright); }
+
+    .header-right { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 0.68rem; letter-spacing: 0.11em; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; text-decoration: none;
+    }
+    .pill-indigo { border: 1px solid rgba(129, 140, 248, 0.42); color: var(--accent-bright); background: rgba(30, 27, 75, 0.55); }
+    .pill-bw { border: 1px solid rgba(244, 244, 241, 0.24); color: var(--bone); background: rgba(244, 244, 241, 0.05); transition: border-color 0.15s, color 0.15s; }
+    .pill-bw:hover { border-color: var(--accent-sky); color: var(--accent-sky); }
+
+    /* Hero */
+    .hero {
+      position: relative; min-height: 92vh; padding: 132px 0 72px; display: flex; align-items: center;
+      background:
+        radial-gradient(760px 420px at 80% 18%, rgba(99, 102, 241, 0.22), transparent 72%),
+        radial-gradient(620px 360px at 14% 80%, rgba(56, 189, 248, 0.10), transparent 70%);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .hero-backdrop {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      opacity: 0.18; filter: blur(1.4px);
+      background-image:
+        linear-gradient(to right, rgba(244, 244, 241, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 244, 241, 0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 65% 45%, black 15%, transparent 78%);
+    }
+    .kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent-bright); font-weight: 600; margin-bottom: 18px; }
+    .hero h1 { font-size: clamp(2.45rem, 5.4vw, 4.45rem); line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; max-width: 920px; text-shadow: 0 8px 40px rgba(0, 0, 0, 0.65); }
+    .hero h1 .serif { font-size: 1.12em; color: var(--accent-bright); }
+    .hero-lead { color: #c4ccc7; font-size: 1.10rem; max-width: 760px; margin-top: 22px; }
+    .cta-row { display: flex; gap: 14px; align-items: center; margin-top: 32px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: #f4f4f1; font-weight: 700; font-size: 0.92rem;
+      padding: 12px 24px; border-radius: 999px; text-decoration: none; transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+      box-shadow: 0 0 28px rgba(99, 102, 241, 0.32);
+    }
+    .btn-primary:hover { background: var(--accent-bright); color: #070a18; transform: translateY(-1px); }
+    .btn-ghost {
+      color: var(--bone); border: 1px solid var(--border); font-size: 0.9rem;
+      padding: 11px 22px; border-radius: 999px; text-decoration: none; backdrop-filter: blur(8px);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--accent-bright); color: var(--accent-bright); }
+
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px; margin-top: 52px; padding-top: 28px; border-top: 1px solid var(--border);
+    }
+    .stat-num { font-size: 1.78rem; font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+    .stat-num.indigo { color: var(--accent-bright); }
+    .stat-num.sky { color: var(--accent-sky); }
+    .stat-num.pos { color: var(--pos); }
+    .stat-label { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+
+    /* Ticker Ribbon */
+    .ticker-wrap {
+      position: relative; z-index: 2; overflow: hidden; border-bottom: 1px solid var(--border);
+      background: rgba(9, 11, 18, 0.92); padding: 10px 0;
+    }
+    .ticker {
+      display: flex; gap: 42px; white-space: nowrap; font-size: 0.78rem;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+      animation: marquee 38s linear infinite;
+    }
+    .ticker span strong { color: var(--accent-bright); font-weight: 600; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* Pipeline Acts */
+    .timeline { padding: 64px 0; border-bottom: 1px solid var(--border); background: rgba(9, 11, 18, 0.78); position: relative; z-index: 2; }
+    .timeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+    .act-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      backdrop-filter: blur(8px); transition: border-color 0.2s, transform 0.2s;
+    }
+    .act-card:hover { border-color: var(--border-accent); transform: translateY(-2px); }
+    .act-year { color: var(--accent-bright); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; }
+    .act-title { font-weight: 600; font-size: 1.05rem; margin: 6px 0; color: var(--text); }
+    .act-text { color: var(--muted); font-size: 0.88rem; }
+
+    /* Editorial Chapters */
+    .chapter { padding: 84px 0; border-bottom: 1px solid var(--border); position: relative; z-index: 2; }
+    .chapter:nth-of-type(even) { background: rgba(11, 14, 24, 0.62); }
+    .ch-num { font-size: 0.76rem; color: var(--accent-bright); letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
+    .ch-title { font-size: clamp(1.85rem, 3.2vw, 2.75rem); line-height: 1.12; letter-spacing: -0.025em; margin-top: 8px; }
+    .ch-title .serif { color: var(--bone); font-size: 1.12em; text-decoration: underline; text-decoration-color: rgba(99, 102, 241, 0.52); text-underline-offset: 6px; }
+    .ch-story { max-width: 780px; margin-top: 16px; color: #c7cfc9; font-size: 1.02rem; }
+    .ch-story p + p { margin-top: 12px; }
+    .insight-callout {
+      margin-top: 22px; padding: 16px 20px; border-left: 3px solid var(--accent);
+      background: rgba(30, 27, 75, 0.36); border-radius: 0 10px 10px 0;
+      max-width: 820px; font-size: 0.94rem; color: var(--text);
+      backdrop-filter: blur(6px);
+    }
+    .insight-callout strong { color: var(--accent-bright); }
+
+    /* Visualizations */
+    .viz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin-top: 30px; }
+    .viz-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 30px; }
+    .viz-card {
+      background: rgba(12, 16, 28, 0.94); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      position: relative; display: flex; flex-direction: column;
+    }
+    .viz-card h3 { font-size: 0.98rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .viz-cap { font-size: 0.81rem; color: var(--muted); margin-bottom: 14px; }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      min-height: 280px;
+    }
+    .chart-container-sm {
+      position: relative;
+      width: 100%;
+      height: 265px;
+      min-height: 240px;
+    }
+
+    /* Matplotlib PNG Dark Framing */
+    .png-frame {
+      background: #f4f4f1;
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    .png-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    /* Top 10 Ordered List */
+    .rank-list {
+      list-style: decimal inside;
+      display: grid;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .rank-list li {
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(244, 244, 241, 0.03);
+      border: 1px solid var(--border);
+      font-size: 0.93rem;
+      color: var(--bone);
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .rank-list li:first-child {
+      border-color: var(--border-accent);
+      background: rgba(99, 102, 241, 0.14);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .rank-list li::marker {
+      color: var(--accent-bright);
+      font-weight: 700;
+    }
+
+    /* Technical Hood */
+    details.hood {
+      margin-top: 22px; background: rgba(11, 14, 24, 0.88); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    details.hood summary {
+      cursor: pointer; padding: 14px 18px; font-size: 0.88rem; font-weight: 600;
+      color: var(--accent-bright); list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.hood summary::-webkit-details-marker { display: none; }
+    details.hood summary::after { content: "+"; font-size: 1.2rem; color: var(--muted); }
+    details.hood[open] summary::after { content: "−"; color: var(--accent-bright); }
+    .hood-body {
+      padding: 14px 18px 18px; border-top: 1px solid var(--border); color: var(--muted);
+      font-size: 0.87rem; display: grid; gap: 10px;
+    }
+    .eq {
+      background: #070a18; border: 1px solid var(--border-accent); border-radius: 8px;
+      padding: 10px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--accent-bright); font-size: 0.83rem; overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto; margin-top: 26px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px; backdrop-filter: blur(10px);
+    }
+    .table-head-bar {
+      padding: 16px 20px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .table-head-bar h3 { font-size: 0.98rem; font-weight: 600; color: var(--text); }
+    .table-head-bar span { font-size: 0.78rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 13px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-variant-numeric: tabular-nums; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: rgba(244, 244, 241, 0.02); }
+    tr:last-child td { border-bottom: none; }
+    .num-right { text-align: right; }
+    .num-center { text-align: center; }
+    .t-pos { color: var(--pos); font-weight: 600; }
+    .t-neu { color: var(--muted); }
+    .t-neg { color: var(--neg); font-weight: 600; }
+    .badge-sent {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
+    }
+    .badge-pos { background: rgba(52, 211, 153, 0.14); color: var(--pos); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .badge-neu { background: rgba(156, 168, 161, 0.14); color: var(--bone); border: 1px solid rgba(156, 168, 161, 0.32); }
+
+    .note-foot { margin-top: 12px; font-size: 0.86rem; color: var(--muted); }
+    .note-foot strong { color: var(--bone); }
+
+    footer {
+      position: relative; z-index: 2; padding: 48px 0 64px; color: var(--muted);
+      font-size: 0.84rem; text-align: center; background: rgba(6, 9, 7, 0.88);
+    }
+    footer a { color: var(--accent-bright); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (prefers-reduced-motion: reduce) { #bg-canvas, .ticker, .brand-dot { animation: none !important; } }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .viz-grid, .viz-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="antialiased">
+<body>
 
-    <header class="bg-white shadow-md sticky top-0 z-10">
-        <nav class="container mx-auto px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <h1 class="text-xl md:text-2xl font-bold text-[#073B4C]">Análise Literária com PLN (NLTK + VADER)</h1>
-            <div class="flex flex-wrap gap-4 text-sm font-medium text-[#118AB2]">
-                <a href="#frequencia" class="hover:underline">Frequência</a>
-                <a href="#distribuicao" class="hover:underline">Dispersão</a>
-                <a href="#sentimento" class="hover:underline">Sentimento</a>
-                <a href="#arco" class="hover:underline">Arco Emocional</a>
-                <a href="#personalidade" class="hover:underline">Personalidade</a>
-                <a href="#comparativo" class="hover:underline">3 Livros</a>
-            </div>
-        </nav>
-    </header>
+<canvas id="bg-canvas"></canvas>
+<div class="film-grain"></div>
+<div class="vignette"></div>
 
-    <main class="container mx-auto px-6 py-8">
+<header class="top-header">
+  <div class="container header-inner">
+    <a href="https://mauriciolab.web.app/?utm_source=estudo_nlp&utm_medium=header" class="brand">
+      <span class="brand-dot"></span>
+      <span>MaurícioLab</span>
+      <span class="serif" style="color: var(--muted); font-size: 1.15rem;">· PLN</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#pipeline">Pipeline</a>
+      <a href="#frequencia">01 Frequência</a>
+      <a href="#distribuicao">02 Dispersão</a>
+      <a href="#sentimento">03 Sentimento</a>
+      <a href="#arco">04 Arco</a>
+      <a href="#personalidade">05 Adjetivos</a>
+      <a href="#comparativo">06 3 Livros</a>
+    </nav>
+    <div class="header-right">
+      <span class="pill pill-indigo">Gutenberg · NLTK + VADER</span>
+      <a class="pill pill-bw" href="https://github.com/mauriciofonmarques/estudo-de-NLP" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</header>
 
-        <section id="intro" class="mb-14">
-            <h2 class="text-3xl font-bold text-center mb-4 text-[#118AB2]">O Raio-X de uma Obra Literária</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto">
-                Utilizando Processamento de Linguagem Natural (NLTK, POS Tagging e analisador léxico VADER), todos os indicadores abaixo foram extraídos diretamente da execução computacional sobre o corpus Gutenberg, tendo <strong>Moby Dick</strong> (260,819 tokens; 10,059 sentenças) como estudo de caso principal.
-            </p>
-        </section>
+<section class="hero">
+  <div class="hero-backdrop"></div>
+  <div class="container">
+    <div class="kicker">Ensaio Computacional · Corpus Gutenberg (NLTK · POS Tagging · VADER)</div>
+    <h1>Quando a literatura revela sua <span class="serif">geometria oculta</span> em 260 mil palavras.</h1>
+    <p class="hero-lead">
+      Utilizando Processamento de Linguagem Natural, todos os indicadores deste estudo foram extraídos diretamente da execução determinística sobre o corpus Gutenberg — tendo <strong>Moby Dick</strong> (260.819 tokens; 10.059 sentenças) como estudo central em contraste com <em>Razão e Sensibilidade</em> e <em>Alice no País das Maravilhas</em>.
+    </p>
+    <div class="cta-row">
+      <a class="btn-primary" href="#frequencia">Explorar os dados ↓</a>
+      <a class="btn-ghost" href="#comparativo">Comparativo 3 Livros</a>
+      <a class="btn-ghost" href="https://github.com/mauriciofonmarques/estudo-de-NLP" target="_blank" rel="noreferrer">Código no GitHub ↗</a>
+      <a class="btn-ghost" href="https://mauriciolab.web.app/?utm_source=estudo_nlp&utm_medium=hero">← Voltar ao MaurícioLab</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num indigo">260.819</div>
+        <div class="stat-label">Tokens totais em <em>Moby Dick</em> (10.059 sentenças)</div>
+      </div>
+      <div>
+        <div class="stat-num sky">16.948</div>
+        <div class="stat-label">Vocabulário único alfabético (TTR 7,76%)</div>
+      </div>
+      <div>
+        <div class="stat-num pos">+0.0269</div>
+        <div class="stat-label">Compound VADER médio da obra (Neutro)</div>
+      </div>
+      <div>
+        <div class="stat-num">3 obras</div>
+        <div class="stat-label">Melville, Austen e Carroll sob a mesma régua</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <section id="pipeline" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-8 text-[#118AB2]">Metodologia: O Fluxo de Análise de PLN</h2>
-            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
-                <div class="flowchart-step p-4 rounded-lg shadow-lg text-center w-52">
-                    <div class="text-4xl mb-2">1</div>
-                    <h3 class="font-semibold">Corpus Bruto</h3>
-                    <p class="text-sm">Leitura das obras no NLTK Gutenberg</p>
-                </div>
-                <div class="flowchart-arrow text-3xl font-bold transform md:rotate-0 rotate-90">&rarr;</div>
-                <div class="flowchart-step p-4 rounded-lg shadow-lg text-center w-52">
-                    <div class="text-4xl mb-2">2</div>
-                    <h3 class="font-semibold">Pré-processamento</h3>
-                    <p class="text-sm">Tokenização alfabética e remoção de stopwords</p>
-                </div>
-                <div class="flowchart-arrow text-3xl font-bold transform md:rotate-0 rotate-90">&rarr;</div>
-                <div class="flowchart-step p-4 rounded-lg shadow-lg text-center w-52">
-                    <div class="text-4xl mb-2">3</div>
-                    <h3 class="font-semibold">Análise &amp; VADER</h3>
-                    <p class="text-sm">Frequência, dispersão, sentimento e POS tags</p>
-                </div>
-                <div class="flowchart-arrow text-3xl font-bold transform md:rotate-0 rotate-90">&rarr;</div>
-                <div class="flowchart-step p-4 rounded-lg shadow-lg text-center w-52">
-                    <div class="text-4xl mb-2">4</div>
-                    <h3 class="font-semibold">Visualização</h3>
-                    <p class="text-sm">Gráficos, relatórios Markdown e JSON</p>
-                </div>
-            </div>
-        </section>
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker">
+    <span><strong>MOBY DICK</strong> · 260,819 TOKENS · 10,059 SENTENÇAS</span>
+    <span><strong>TOP TERMO</strong> · WHALE (1,226 OCORRÊNCIAS)</span>
+    <span><strong>CAPITÃO AHAB</strong> · 476 SENTENÇAS · COMPOUND -0.0423</span>
+    <span><strong>RAZÃO E SENSIBILIDADE</strong> · 49.09% POSITIVO · +0.1684</span>
+    <span><strong>ALICE NO PAÍS DAS MARAVILHAS</strong> · TTR 9.40% · 22.68/1K</span>
+    <span><strong>NLTK + VADER</strong> · POS TAGS JJ* · PYTHON + CHART.JS</span>
+    <span><strong>MOBY DICK</strong> · 260,819 TOKENS · 10,059 SENTENÇAS</span>
+    <span><strong>TOP TERMO</strong> · WHALE (1,226 OCORRÊNCIAS)</span>
+    <span><strong>CAPITÃO AHAB</strong> · 476 SENTENÇAS · COMPOUND -0.0423</span>
+    <span><strong>RAZÃO E SENSIBILIDADE</strong> · 49.09% POSITIVO · +0.1684</span>
+    <span><strong>ALICE NO PAÍS DAS MARAVILHAS</strong> · TTR 9.40% · 22.68/1K</span>
+    <span><strong>NLTK + VADER</strong> · POS TAGS JJ* · PYTHON + CHART.JS</span>
+  </div>
+</div>
 
-        <section id="frequencia" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Análise de Frequência e Relevância</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Os 10 termos de conteúdo mais frequentes no texto original em inglês de <em>Moby Dick</em> (após filtragem alfabética e remoção de <em>stopwords</em>).
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-xl font-bold mb-4 text-center">Top 10 Termos de Conteúdo</h3>
-                    <ol class="list-decimal list-inside space-y-2 text-base">
-                        <li><span class="font-semibold">whale</span> — 1226 ocorrências</li>
-                        <li><span class="font-semibold">one</span> — 921 ocorrências</li>
-                        <li><span class="font-semibold">like</span> — 647 ocorrências</li>
-                        <li><span class="font-semibold">upon</span> — 566 ocorrências</li>
-                        <li><span class="font-semibold">man</span> — 527 ocorrências</li>
-                        <li><span class="font-semibold">ship</span> — 518 ocorrências</li>
-                        <li><span class="font-semibold">ahab</span> — 511 ocorrências</li>
-                        <li><span class="font-semibold">ye</span> — 472 ocorrências</li>
-                        <li><span class="font-semibold">sea</span> — 455 ocorrências</li>
-                        <li><span class="font-semibold">old</span> — 450 ocorrências</li>
-                    </ol>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <div class="chart-container h-80 md:h-96"><canvas id="termFrequencyChart"></canvas></div>
-                </div>
-            </div>
-        </section>
+<section id="pipeline" class="timeline">
+  <div class="container">
+    <div class="ch-num">Metodologia · Fluxo de PLN</div>
+    <h2 class="ch-title" style="font-size: 1.9rem;">Quatro estágios do <span class="serif">texto bruto à leitura estrutural</span></h2>
+    <div class="timeline-grid">
+      <div class="act-card">
+        <div class="act-year">Etapa 01 · Corpus Bruto</div>
+        <div class="act-title">Ingestão Gutenberg</div>
+        <div class="act-text">Leitura direta de <code>melville-moby_dick.txt</code>, <code>austen-sense.txt</code> e <code>carroll-alice.txt</code> via NLTK sem alterações manuais.</div>
+      </div>
+      <div class="act-card">
+        <div class="act-year">Etapa 02 · Pré-processamento</div>
+        <div class="act-title">Filtragem &amp; Stopwords</div>
+        <div class="act-text">Tokenização alfabética (<code>isalpha()</code>), normalização para minúsculas e remoção de <em>stopwords</em> em inglês.</div>
+      </div>
+      <div class="act-card">
+        <div class="act-year">Etapa 03 · VADER &amp; POS</div>
+        <div class="act-title">Sentimento &amp; Adjetivos</div>
+        <div class="act-text">Pontuação léxica VADER por sentença e extração de adjetivos <code>JJ*</code> em janela de ±5 tokens ao redor dos personagens.</div>
+      </div>
+      <div class="act-card">
+        <div class="act-year">Etapa 04 · Visualização</div>
+        <div class="act-title">Paridade de Artefatos</div>
+        <div class="act-text">Exportação validada por testes automatizados para JSON, Markdown, figuras Matplotlib e 9 gráficos Chart.js.</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <section id="distribuicao" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Distribuição Lexical ao Longo da Narrativa</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Contagem real de ocorrências em 6 janelas iguais da narrativa (do início ao desfecho) para <code>Ahab</code>, <code>whale</code>, <code>sea</code> e <code>ship</code>, acompanhada do gráfico de dispersão por offset de tokens.
-            </p>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-bold mb-3 text-center">Ocorrências em 6 Janelas Narrativas</h3>
-                    <div class="chart-container h-80"><canvas id="lexicalDispersionChart"></canvas></div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col justify-center">
-                    <h3 class="text-lg font-bold mb-3 text-center">Dispersão Lexical Direta (Matplotlib)</h3>
-                    <img src="./assets/dispersao_melville-moby_dick_txt.png" alt="Dispersão Lexical em Moby Dick" class="w-full rounded border border-slate-200">
-                </div>
-            </div>
-        </section>
+<!-- CAPÍTULO 01: FREQUÊNCIA -->
+<section id="frequencia" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 01 · Frequência e Relevância</div>
+    <h2 class="ch-title">A obsessão medida em <span class="serif">frequência lexical</span></h2>
+    <div class="ch-story">
+      <p>Antes de qualquer modelo sofisticado, contar o vocabulário de conteúdo revela o campo gravitacional do livro. Em <em>Moby Dick</em>, após filtragem alfabética e remoção de <em>stopwords</em> em inglês, dez palavras concentram o eixo dramático da travessia do <em>Pequod</em>.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Centro de gravidade:</strong> <strong>whale</strong> lidera com <strong>1.226 ocorrências</strong> — mais do que o dobro de <strong>ship</strong> (518) e <strong>ahab</strong> (511), e quase três vezes <strong>sea</strong> (455).
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Top 10 Termos de Conteúdo</h3>
+        <div class="viz-cap">Contagem exata extraída de <code>reports/moby_dick_summary.json</code>.</div>
+        <ol class="rank-list">
+          <li>whale — 1226 ocorrências</li>
+          <li>one — 921 ocorrências</li>
+          <li>like — 647 ocorrências</li>
+          <li>upon — 566 ocorrências</li>
+          <li>man — 527 ocorrências</li>
+          <li>ship — 518 ocorrências</li>
+          <li>ahab — 511 ocorrências</li>
+          <li>ye — 472 ocorrências</li>
+          <li>sea — 455 ocorrências</li>
+          <li>old — 450 ocorrências</li>
+        </ol>
+      </div>
+      <div class="viz-card">
+        <h3>Distribuição dos 10 Termos Dominantes</h3>
+        <div class="viz-cap">Frequência absoluta em tokens alfabéticos sem stopwords.</div>
+        <div class="chart-container"><canvas id="termFrequencyChart"></canvas></div>
+      </div>
+    </div>
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Tokenização &amp; Filtro de Conteúdo</summary>
+      <div class="hood-body">
+        <p>Os <code>260.819</code> tokens brutos reduzem-se a <code>218.361</code> tokens estritamente alfabéticos (<code>isalpha()</code>) e <code>16.948</code> formas únicas em minúsculas. Stopwords padrão do NLTK em inglês são removidas antes da contagem via <code>FreqDist</code>.</p>
+        <div class="eq">content_tokens = [w.lower() for w in raw_words if w.isalpha() and w.lower() not in stopwords("english")]</div>
+        <p>Fonte auditável no GitHub: <a href="https://github.com/mauriciofonmarques/estudo-de-NLP/blob/main/reports/moby_dick_summary.json" target="_blank" rel="noreferrer" style="color: var(--accent-sky);">reports/moby_dick_summary.json ↗</a></p>
+      </div>
+    </details>
+  </div>
+</section>
 
-        <section id="sentimento" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-4 text-[#118AB2]">Análise de Sentimento (VADER)</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Classificação por sentença com <code>SentimentIntensityAnalyzer</code> (limiares canônicos: Positivo &ge; 0.05, Negativo &le; -0.05, Neutro entre -0.05 e 0.05).
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="stat-card">
-                    <h3 class="text-xl font-bold mb-2">Sentimento Geral da Obra</h3>
-                    <p class="text-sm text-slate-600 mb-4">
-                        Em 10,059 sentenças: 31.12% Positivo, 42.32% Neutro e 26.56% Negativo (Compound médio: <strong>+0.0269</strong> — Neutro).
-                    </p>
-                    <div class="chart-container h-64 max-h-[250px]"><canvas id="overallSentimentChart"></canvas></div>
-                </div>
-                <div class="stat-card">
-                    <h3 class="text-xl font-bold mb-2">Final da Obra (Últimos 10%)</h3>
-                    <p class="text-sm text-slate-600 mb-4">
-                        Nas 1,006 sentenças finais: 24.95% Positivo, 48.11% Neutro e 26.94% Negativo (Compound médio: <strong>-0.0116</strong> — Neutro).
-                    </p>
-                    <div class="chart-container h-64 max-h-[250px]"><canvas id="endingSentimentChart"></canvas></div>
-                </div>
-                <div class="stat-card md:col-span-2 lg:col-span-1">
-                    <h3 class="text-xl font-bold mb-2">Radar de Personagens</h3>
-                    <p class="text-sm text-slate-600 mb-4">
-                        Proporção real (%) de sentenças Positivas, Neutras e Negativas associadas a Ahab, Ishmael e Starbuck.
-                    </p>
-                    <div class="chart-container h-64 max-h-[260px]"><canvas id="characterSentimentChart"></canvas></div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-lg shadow-md p-6 mt-8 overflow-x-auto">
-                <h3 class="text-xl font-bold mb-4 text-center">Detalhamento VADER dos 5 Personagens Principais</h3>
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-slate-700 uppercase text-xs">
-                        <tr>
-                            <th class="py-2 px-3">Personagem</th>
-                            <th class="py-2 px-3 text-right">Sentenças</th>
-                            <th class="py-2 px-3 text-right">Positivo %</th>
-                            <th class="py-2 px-3 text-right">Neutro %</th>
-                            <th class="py-2 px-3 text-right">Negativo %</th>
-                            <th class="py-2 px-3 text-right">Compound Médio</th>
-                            <th class="py-2 px-3 text-center">Classificação</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Ahab</td>
-                            <td class="py-2 px-3 text-right">476</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">31.30%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">29.83%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">38.87%</td>
-                            <td class="py-2 px-3 text-right font-mono">-0.0423</td>
-                            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100">Neutro</span></td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Queequeg</td>
-                            <td class="py-2 px-3 text-right">236</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">38.98%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">27.97%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">33.05%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.0528</td>
-                            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100">Positivo</span></td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Starbuck</td>
-                            <td class="py-2 px-3 text-right">188</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">29.26%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">30.32%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">40.43%</td>
-                            <td class="py-2 px-3 text-right font-mono">-0.0492</td>
-                            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100">Neutro</span></td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Ishmael</td>
-                            <td class="py-2 px-3 text-right">19</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">26.32%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">52.63%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">21.05%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.0570</td>
-                            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100">Positivo</span></td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Stubb</td>
-                            <td class="py-2 px-3 text-right">236</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">38.98%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">29.66%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">31.36%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.0573</td>
-                            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-100">Positivo</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section id="arco" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Arco de Sentimento em 20 Janelas Narrativas</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Evolução do <em>compound</em> médio VADER ao longo de 20 fatias percentuais consecutivas (0–100%) de <em>Moby Dick</em>.
-            </p>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-bold mb-3 text-center">Série Interativa (20 Janelas VADER)</h3>
-                    <div class="chart-container h-80"><canvas id="sentimentArcChart"></canvas></div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col justify-center">
-                    <h3 class="text-lg font-bold mb-3 text-center">Arco de Sentimento (Matplotlib)</h3>
-                    <img src="./assets/arco_sentimento_melville-moby_dick_txt.png" alt="Arco de Sentimento em Moby Dick" class="w-full rounded border border-slate-200">
-                </div>
-            </div>
-        </section>
-
-        <section id="personalidade" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Adjetivos Associados aos Personagens Principais</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Top 5 adjetivos alfabéticos (etiqueta POS <code>JJ*</code>, janela &plusmn;5 tokens) extraídos de sentenças com menções a cada personagem.
-            </p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-xl font-bold mb-4 text-center">Capitão Ahab</h3>
-                    <div class="chart-container h-80 max-h-[380px]"><canvas id="ahabPersonalityChart"></canvas></div>
-                    <p class="mt-4 text-center text-sm text-slate-700">Adjetivos reais extraídos: <strong>old (19), wild (5), cried (5), full (4), such (4)</strong>. A predominância de <em>old</em> e <em>wild</em> destaca sua imponência e obsessão.</p>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-xl font-bold mb-4 text-center">Ishmael</h3>
-                    <div class="chart-container h-80 max-h-[380px]"><canvas id="ishmaelPersonalityChart"></canvas></div>
-                    <p class="mt-4 text-center text-sm text-slate-700">Adjetivos reais extraídos: <strong>dear (1), sure (1), last (1), same (1), magnanimous (1)</strong>. Refletem as poucas menções nominais diretas ao narrador em primeira pessoa.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="comparativo" class="mb-16">
-            <h2 class="text-3xl font-bold text-center mb-2 text-[#118AB2]">Comparativo Quantitativo: 3 Obras do Corpus Gutenberg</h2>
-            <p class="text-lg text-center max-w-3xl mx-auto mb-8">
-                Contraste estrutural entre <em>Moby Dick</em>, <em>Razão e Sensibilidade</em> e <em>Alice no País das Maravilhas</em>: riqueza lexical (TTR), tamanho médio de sentença, sentimento VADER e densidade de personagens.
-            </p>
-            <div class="bg-white rounded-lg shadow-md p-6 mb-8 overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-slate-700 uppercase text-xs">
-                        <tr>
-                            <th class="py-2 px-3">Obra</th>
-                            <th class="py-2 px-3 text-right">Tokens</th>
-                            <th class="py-2 px-3 text-right">Vocab. Único</th>
-                            <th class="py-2 px-3 text-right">TTR</th>
-                            <th class="py-2 px-3 text-right">Tokens/Sent.</th>
-                            <th class="py-2 px-3 text-right">Pos %</th>
-                            <th class="py-2 px-3 text-right">Neu %</th>
-                            <th class="py-2 px-3 text-right">Neg %</th>
-                            <th class="py-2 px-3 text-right">Compound</th>
-                            <th class="py-2 px-3 text-right">Dens. Pers.</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Moby Dick</td>
-                            <td class="py-2 px-3 text-right">260,819</td>
-                            <td class="py-2 px-3 text-right">16,948</td>
-                            <td class="py-2 px-3 text-right">7.76%</td>
-                            <td class="py-2 px-3 text-right">25.93</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">31.12%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">42.32%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">26.56%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.0269</td>
-                            <td class="py-2 px-3 text-right">5.67/1k</td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Razão e Sensibilidade</td>
-                            <td class="py-2 px-3 text-right">141,576</td>
-                            <td class="py-2 px-3 text-right">6,283</td>
-                            <td class="py-2 px-3 text-right">5.20%</td>
-                            <td class="py-2 px-3 text-right">28.32</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">49.09%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">25.73%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">25.19%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.1684</td>
-                            <td class="py-2 px-3 text-right">15.52/1k</td>
-                        </tr>
-                        <tr class="border-b border-slate-100">
-                            <td class="py-2 px-3 font-semibold">Alice no País das Maravilhas</td>
-                            <td class="py-2 px-3 text-right">34,110</td>
-                            <td class="py-2 px-3 text-right">2,569</td>
-                            <td class="py-2 px-3 text-right">9.40%</td>
-                            <td class="py-2 px-3 text-right">20.03</td>
-                            <td class="py-2 px-3 text-right text-emerald-700">30.24%</td>
-                            <td class="py-2 px-3 text-right text-slate-600">44.74%</td>
-                            <td class="py-2 px-3 text-right text-rose-600">25.01%</td>
-                            <td class="py-2 px-3 text-right font-mono">+0.0290</td>
-                            <td class="py-2 px-3 text-right">22.68/1k</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-lg font-bold mb-3 text-center">Sentimento VADER Comparado (%)</h3>
-                    <div class="chart-container h-80"><canvas id="booksComparisonChart"></canvas></div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6 flex flex-col justify-center">
-                    <h3 class="text-lg font-bold mb-3 text-center">Painel Comparativo Completo (Matplotlib)</h3>
-                    <img src="./assets/comparativo_livros.png" alt="Comparativo Quantitativo dos 3 Livros" class="w-full rounded border border-slate-200">
-                </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-base font-bold mb-2 text-center">Dispersão: Razão e Sensibilidade</h3>
-                    <img src="./assets/dispersao_austen-sense_txt.png" alt="Dispersão Lexical em Razão e Sensibilidade" class="w-full rounded border border-slate-200">
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h3 class="text-base font-bold mb-2 text-center">Dispersão: Alice no País das Maravilhas</h3>
-                    <img src="./assets/dispersao_carroll-alice_txt.png" alt="Dispersão Lexical em Alice no País das Maravilhas" class="w-full rounded border border-slate-200">
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <footer class="bg-[#073B4C] text-white py-4 mt-12">
-        <div class="container mx-auto text-center text-sm">
-            <p>Infográfico gerado a partir de métricas reais em Python, NLTK (VADER), Matplotlib e Chart.js</p>
+<!-- CAPÍTULO 02: DISPERSÃO -->
+<section id="distribuicao" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 02 · Dispersão Narrativa</div>
+    <h2 class="ch-title">Onde cada motivo <span class="serif">emerge na viagem</span></h2>
+    <div class="ch-story">
+      <p>Contar quantas vezes uma palavra aparece não diz <em>quando</em> ela domina a cena. Dividindo <em>Moby Dick</em> em 6 janelas iguais do primeiro capítulo ao epílogo, enxergamos a entrada tardia e explosiva de <code>Ahab</code> em contraste com o bloco cetológico central da baleia.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Assimetria dramática:</strong> <strong>Ahab</strong> aparece apenas <strong>19 vezes</strong> nos primeiros 17% do livro, recua para <strong>22</strong> no miolo enciclopédico (50–67%) e explode para <strong>229 ocorrências</strong> no desfecho (83–100%). Já <strong>whale</strong> atinge o pico de <strong>358</strong> exatamente no centro (50–67%).
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Ocorrências em 6 Janelas Narrativas</h3>
+        <div class="viz-cap">Séries reais de <code>Ahab</code>, <code>whale</code>, <code>sea</code> e <code>ship</code> ao longo do texto.</div>
+        <div class="chart-container"><canvas id="lexicalDispersionChart"></canvas></div>
+      </div>
+      <div class="viz-card">
+        <h3>Dispersão Lexical Direta (Matplotlib)</h3>
+        <div class="viz-cap">Plotagem por offset exato de tokens dos 5 personagens + 5 temas principais.</div>
+        <div class="png-frame">
+          <img src="./assets/dispersao_melville-moby_dick_txt.png" alt="Dispersão Lexical em Moby Dick" />
         </div>
-    </footer>
+      </div>
+    </div>
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Partição em 6 Bins &amp; Offset de Tokens</summary>
+      <div class="hood-body">
+        <div class="eq">bin_index = min(5, floor(token_offset / total_tokens * 6)) &nbsp;|&nbsp; janelas: ["0-17%", "17-33%", "33-50%", "50-67%", "67-83%", "83-100%"]</div>
+        <p>O gráfico Matplotlib à direita utiliza <code>select_dispersion_terms(fdist, chars, n_theme=5)</code> em <code>src/analise_literaria.py</code>, mantendo rótulos sem sobreposição nem corte nas bordas.</p>
+      </div>
+    </details>
+  </div>
+</section>
 
-    <script>
-        const palette = {
-            red: '#FF6B6B',
-            yellow: '#FFD166',
-            green: '#06D6A0',
-            blue: '#118AB2',
-            darkBlue: '#073B4C',
-            lightGray: '#cbd5e1',
-        };
+<!-- CAPÍTULO 03: SENTIMENTO VADER -->
+<section id="sentimento" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 03 · Polaridade Léxica (VADER)</div>
+    <h2 class="ch-title">O clima emocional segundo <span class="serif">o léxico VADER</span></h2>
+    <div class="ch-story">
+      <p>Cada uma das <code>10.059</code> sentenças de <em>Moby Dick</em> foi avaliada pelo <code>SentimentIntensityAnalyzer</code> com os limiares canônicos (Positivo &ge; 0.05, Negativo &le; -0.05, Neutro no intervalo intermediário). O mesmo critério foi isolado para o terço final (últimos 10%) e para as sentenças em que os cinco personagens centrais são mencionados.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Tensão entre os personagens:</strong> na obra inteira o compound médio é <strong>+0.0269</strong> (Neutro), caindo para <strong>-0.0116</strong> nos últimos 10%. <strong>Ahab</strong> (<code>-0.0423</code>, 38.87% negativo) e <strong>Starbuck</strong> (<code>-0.0492</code>, 40.43% negativo) concentram o peso trágico, enquanto <strong>Queequeg</strong> (<code>+0.0528</code>), <strong>Ishmael</strong> (<code>+0.0570</code>) e <strong>Stubb</strong> (<code>+0.0573</code>) permanecem no polo positivo.
+    </div>
 
-        const mandatoryTooltipOptions = {
-            plugins: {
-                tooltip: {
-                    callbacks: {
-                        title: function(tooltipItems) {
-                            const item = tooltipItems[0];
-                            if (!item) return '';
-                            if (!item.chart.data.labels) return item.dataset.label || '';
-                            const label = item.chart.data.labels[item.dataIndex];
-                            if (Array.isArray(label)) {
-                                return label.join(' ');
-                            }
-                            return label || item.dataset.label || '';
-                        }
-                    }
-                }
-            }
-        };
+    <div class="viz-grid-3">
+      <div class="viz-card">
+        <h3>Sentimento Geral da Obra</h3>
+        <div class="viz-cap">10.059 sentenças: 31.12% Positivo, 42.32% Neutro e 26.56% Negativo (Compound: <strong>+0.0269</strong>).</div>
+        <div class="chart-container-sm"><canvas id="overallSentimentChart"></canvas></div>
+      </div>
+      <div class="viz-card">
+        <h3>Final da Obra (Últimos 10%)</h3>
+        <div class="viz-cap">1.006 sentenças finais: 24.95% Positivo, 48.11% Neutro e 26.94% Negativo (Compound: <strong>-0.0116</strong>).</div>
+        <div class="chart-container-sm"><canvas id="endingSentimentChart"></canvas></div>
+      </div>
+      <div class="viz-card">
+        <h3>Radar de Personagens</h3>
+        <div class="viz-cap">Proporção real (%) de sentenças Positivas, Neutras e Negativas para Ahab, Ishmael e Starbuck.</div>
+        <div class="chart-container-sm"><canvas id="characterSentimentChart"></canvas></div>
+      </div>
+    </div>
 
-        const bubbleLabelsPlugin = {
-            id: 'bubbleLabels',
-            afterDatasetsDraw(chart) {
-                const ctx = chart.ctx;
-                ctx.save();
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.font = 'bold 12px Roboto, sans-serif';
-                chart.data.datasets.forEach((dataset, dsIndex) => {
-                    const meta = chart.getDatasetMeta(dsIndex);
-                    if (meta.hidden) return;
-                    meta.data.forEach((element, idx) => {
-                        const raw = dataset.data[idx] || {};
-                        const count = raw.count !== undefined ? raw.count : '';
-                        const text = count !== '' ? `${dataset.label} (${count})` : dataset.label;
-                        ctx.fillStyle = '#ffffff';
-                        ctx.strokeStyle = 'rgba(7, 59, 76, 0.75)';
-                        ctx.lineWidth = 3;
-                        ctx.strokeText(text, element.x, element.y);
-                        ctx.fillText(text, element.x, element.y);
-                    });
-                });
-                ctx.restore();
-            }
-        };
+    <div class="table-wrap">
+      <div class="table-head-bar">
+        <h3>Detalhamento VADER dos 5 Personagens Principais</h3>
+        <span>Métricas agregadas sobre sentenças com menção nominal direta</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Personagem</th>
+            <th class="num-right">Sentenças</th>
+            <th class="num-right">Positivo %</th>
+            <th class="num-right">Neutro %</th>
+            <th class="num-right">Negativo %</th>
+            <th class="num-right">Compound Médio</th>
+            <th class="num-center">Classificação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ahab</strong></td>
+            <td class="num-right">476</td>
+            <td class="num-right t-pos">31.30%</td>
+            <td class="num-right t-neu">29.83%</td>
+            <td class="num-right t-neg">38.87%</td>
+            <td class="num-right mono">-0.0423</td>
+            <td class="num-center"><span class="badge-sent badge-neu">Neutro</span></td>
+          </tr>
+          <tr>
+            <td><strong>Queequeg</strong></td>
+            <td class="num-right">236</td>
+            <td class="num-right t-pos">38.98%</td>
+            <td class="num-right t-neu">27.97%</td>
+            <td class="num-right t-neg">33.05%</td>
+            <td class="num-right mono">+0.0528</td>
+            <td class="num-center"><span class="badge-sent badge-pos">Positivo</span></td>
+          </tr>
+          <tr>
+            <td><strong>Starbuck</strong></td>
+            <td class="num-right">188</td>
+            <td class="num-right t-pos">29.26%</td>
+            <td class="num-right t-neu">30.32%</td>
+            <td class="num-right t-neg">40.43%</td>
+            <td class="num-right mono">-0.0492</td>
+            <td class="num-center"><span class="badge-sent badge-neu">Neutro</span></td>
+          </tr>
+          <tr>
+            <td><strong>Ishmael</strong></td>
+            <td class="num-right">19</td>
+            <td class="num-right t-pos">26.32%</td>
+            <td class="num-right t-neu">52.63%</td>
+            <td class="num-right t-neg">21.05%</td>
+            <td class="num-right mono">+0.0570</td>
+            <td class="num-center"><span class="badge-sent badge-pos">Positivo</span></td>
+          </tr>
+          <tr>
+            <td><strong>Stubb</strong></td>
+            <td class="num-right">236</td>
+            <td class="num-right t-pos">38.98%</td>
+            <td class="num-right t-neu">29.66%</td>
+            <td class="num-right t-neg">31.36%</td>
+            <td class="num-right mono">+0.0573</td>
+            <td class="num-center"><span class="badge-sent badge-pos">Positivo</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-        const termFrequencyCtx = document.getElementById('termFrequencyChart').getContext('2d');
-        new Chart(termFrequencyCtx, {
-            type: 'bar',
-            data: {
-                labels: ["whale", "one", "like", "upon", "man", "ship", "ahab", "ye", "sea", "old"],
-                datasets: [{
-                    label: 'Frequência dos Termos',
-                    data: [1226, 921, 647, 566, 527, 518, 511, 472, 455, 450],
-                    backgroundColor: [
-                        palette.blue, palette.green, palette.yellow, palette.red, palette.darkBlue,
-                        palette.blue, palette.green, palette.yellow, palette.red, palette.darkBlue
-                    ],
-                    borderColor: palette.darkBlue,
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true }
-                },
-                plugins: {
-                    ...mandatoryTooltipOptions.plugins,
-                    legend: { display: false }
-                }
-            }
-        });
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Regra Canônica de Polaridade VADER</summary>
+      <div class="hood-body">
+        <div class="eq">Positivo: compound &ge; 0.05 &nbsp;|&nbsp; Neutro: -0.05 &lt; compound &lt; 0.05 &nbsp;|&nbsp; Negativo: compound &le; -0.05</div>
+        <p>Observação importante: o VADER foi originalmente calibrado em textos modernos de redes sociais; aqui ele atua como um <em>sensor léxico consistente</em> para comparação relativa entre janelas narrativas, personagens e obras do século XIX.</p>
+      </div>
+    </details>
+  </div>
+</section>
 
-        const lexicalDispersionCtx = document.getElementById('lexicalDispersionChart').getContext('2d');
-        new Chart(lexicalDispersionCtx, {
-            type: 'line',
-            data: {
-                labels: ["0-17%", "17-33%", "33-50%", "50-67%", "67-83%", "83-100%"],
-                datasets: [
-                    {
-                        label: 'Ahab',
-                        data: [19, 106, 69, 22, 66, 229],
-                        borderColor: palette.red,
-                        backgroundColor: 'transparent',
-                        tension: 0.15
-                    },
-                    {
-                        label: 'whale',
-                        data: [111, 229, 196, 358, 205, 127],
-                        borderColor: palette.blue,
-                        backgroundColor: 'transparent',
-                        tension: 0.15
-                    },
-                    {
-                        label: 'sea',
-                        data: [89, 59, 83, 67, 53, 104],
-                        borderColor: palette.green,
-                        backgroundColor: 'transparent',
-                        tension: 0.15
-                    },
-                    {
-                        label: 'ship',
-                        data: [78, 85, 100, 79, 80, 96],
-                        borderColor: palette.yellow,
-                        backgroundColor: 'transparent',
-                        tension: 0.15
-                    }
-                ]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, title: { display: true, text: 'Ocorrências na Janela' } },
-                    x: { title: { display: true, text: 'Progresso da Narrativa' } }
-                }
-            }
-        });
+<!-- CAPÍTULO 04: ARCO DE SENTIMENTO -->
+<section id="arco" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 04 · Arco Emocional</div>
+    <h2 class="ch-title">Vinte janelas de <span class="serif">tensão e calmaria</span></h2>
+    <div class="ch-story">
+      <p>Ao fatiar as <code>10.059</code> sentenças de <em>Moby Dick</em> em 20 janelas percentuais consecutivas (5% cada, cerca de 503 sentenças por bloco), o arco emocional deixa de ser uma média estática e ganha relevo temporal.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Ritmo da travessia:</strong> o ponto mais positivo ocorre na janela <strong>20–25%</strong> (<code>+0.0954</code>), seguido pelo mergulho mais sombrio em <strong>35–40%</strong> (<code>-0.0596</code>, 37.38% de sentenças negativas). Da marca de <strong>80% até 100%</strong>, todas as quatro janelas finais permanecem abaixo de zero.
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Série Interativa (20 Janelas VADER)</h3>
+        <div class="viz-cap">Compound médio por fatia de 5% do texto de <em>Moby Dick</em>.</div>
+        <div class="chart-container"><canvas id="sentimentArcChart"></canvas></div>
+      </div>
+      <div class="viz-card">
+        <h3>Arco de Sentimento (Matplotlib)</h3>
+        <div class="viz-cap">Exportação estática gerada por <code>compute_sentiment_arc(..., windows=20)</code>.</div>
+        <div class="png-frame">
+          <img src="./assets/arco_sentimento_melville-moby_dick_txt.png" alt="Arco de Sentimento em Moby Dick" />
+        </div>
+      </div>
+    </div>
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Janelamento em 20 Fatias</summary>
+      <div class="hood-body">
+        <div class="eq">mean_compound(w) = (1 / |S_w|) · Σ_{s ∈ S_w} VADER(s).compound &nbsp;&nbsp;(w = 1..20, ~503 sentenças/fatia)</div>
+        <p>Os últimos quatro blocos (<code>80-85%</code>: -0.0119, <code>85-90%</code>: -0.0079, <code>90-95%</code>: -0.0139, <code>95-100%</code>: -0.0093) capturam o fechamento implacável da perseguição à baleia branca.</p>
+      </div>
+    </details>
+  </div>
+</section>
 
-        const overallSentimentCtx = document.getElementById('overallSentimentChart').getContext('2d');
-        new Chart(overallSentimentCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Positivo', 'Neutro', 'Negativo'],
-                datasets: [{
-                    data: [31.12, 42.32, 26.56],
-                    backgroundColor: [palette.green, palette.lightGray, palette.red]
-                }]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false
-            }
-        });
+<!-- CAPÍTULO 05: PERSONALIDADE / ADJETIVOS -->
+<section id="personalidade" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 05 · POS Tagging (Adjetivos JJ*)</div>
+    <h2 class="ch-title">Adjetivos que moldam <span class="serif">Ahab e Ishmael</span></h2>
+    <div class="ch-story">
+      <p>Para capturar os atributos mais associados a cada personagem sem alucinações, extraímos os 5 adjetivos alfabéticos mais frequentes (etiqueta POS <code>JJ*</code> com mais de 1 caractere) dentro de uma janela de &plusmn;5 tokens em torno das menções nominais.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Contraste de caracterização:</strong> o Capitão Ahab acumula marcas explícitas de idade e fúria (<strong>old: 19</strong>, <strong>wild: 5</strong>, <strong>cried: 5</strong>), enquanto Ishmael, por narrar na primeira pessoa, quase nunca é nomeado em terceira pessoa (1 ocorrência para cada um dos 5 adjetivos).
+    </div>
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Capitão Ahab — Top 5 Adjetivos JJ*</h3>
+        <div class="viz-cap">Adjetivos extraídos na janela &plusmn;5 tokens ao redor de menções a Ahab.</div>
+        <div class="chart-container"><canvas id="ahabPersonalityChart"></canvas></div>
+        <p class="note-foot">Adjetivos reais extraídos: <strong>old (19), wild (5), cried (5), full (4), such (4)</strong>. A predominância de <em>old</em> e <em>wild</em> destaca sua imponência e obsessão.</p>
+      </div>
+      <div class="viz-card">
+        <h3>Ishmael — Top 5 Adjetivos JJ*</h3>
+        <div class="viz-cap">Adjetivos extraídos na janela &plusmn;5 tokens ao redor de menções a Ishmael.</div>
+        <div class="chart-container"><canvas id="ishmaelPersonalityChart"></canvas></div>
+        <p class="note-foot">Adjetivos reais extraídos: <strong>dear (1), sure (1), last (1), same (1), magnanimous (1)</strong>. Refletem as poucas menções nominais diretas ao narrador em primeira pessoa.</p>
+      </div>
+    </div>
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Demais Personagens (Queequeg, Starbuck e Stubb)</summary>
+      <div class="hood-body">
+        <p><strong>Queequeg:</strong> <code>poor (12)</code>, <code>great (6)</code>, <code>good (4)</code>, <code>particular (3)</code>, <code>last (3)</code>.</p>
+        <p><strong>Starbuck:</strong> <code>cried (12)</code>, <code>poor (4)</code>, <code>lower (4)</code>, <code>chief (3)</code>, <code>long (3)</code>.</p>
+        <p><strong>Stubb:</strong> <code>second (6)</code>, <code>old (4)</code>, <code>cried (4)</code>, <code>poor (4)</code>, <code>little (3)</code>.</p>
+        <div class="eq">filter: tag.startswith("JJ") and word.isalpha() and len(word) &gt; 1 &nbsp;|&nbsp; window: [idx - 5, idx + 5]</div>
+      </div>
+    </details>
+  </div>
+</section>
 
-        const endingSentimentCtx = document.getElementById('endingSentimentChart').getContext('2d');
-        new Chart(endingSentimentCtx, {
-            type: 'pie',
-            data: {
-                labels: ['Positivo', 'Neutro', 'Negativo'],
-                datasets: [{
-                    data: [24.95, 48.11, 26.94],
-                    backgroundColor: [palette.green, palette.lightGray, palette.red]
-                }]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false
-            }
-        });
+<!-- CAPÍTULO 06: COMPARATIVO 3 LIVROS -->
+<section id="comparativo" class="chapter">
+  <div class="container">
+    <div class="ch-num">Capítulo 06 · Comparativo Multi-Obras</div>
+    <h2 class="ch-title">Três mundos literários sob <span class="serif">a mesma régua</span></h2>
+    <div class="ch-story">
+      <p>Para contextualizar as assinaturas estatísticas de Melville, aplicamos exatamente o mesmo pipeline a <em>Razão e Sensibilidade</em> (Jane Austen) e <em>Alice no País das Maravilhas</em> (Lewis Carroll) — comparando riqueza lexical (<code>TTR</code>), extensão média das sentenças, polaridade VADER e densidade de menções a personagens.</p>
+    </div>
+    <div class="insight-callout">
+      <strong>Assinaturas distintas:</strong> <strong>Razão e Sensibilidade</strong> é de longe a obra mais positiva (<strong>49.09%</strong>, compound <strong>+0.1684</strong>) e de frases mais longas (<strong>28.32</strong> tokens/sentença); <strong>Alice</strong> apresenta maior riqueza relativa em texto curto (<strong>TTR 9.40%</strong>) e altíssima densidade de personagens (<strong>22.68/1k</strong>); e <strong>Moby Dick</strong> domina em escala lexical absoluta (<strong>16.948</strong> palavras únicas).
+    </div>
 
-        const characterSentimentCtx = document.getElementById('characterSentimentChart').getContext('2d');
-        new Chart(characterSentimentCtx, {
-            type: 'radar',
-            data: {
-                labels: ['Positivo (%)', 'Neutro (%)', 'Negativo (%)'],
-                datasets: [
-                    {
-                        label: 'Ahab',
-                        data: [31.3, 29.83, 38.87],
-                        backgroundColor: 'rgba(255, 107, 107, 0.2)',
-                        borderColor: palette.red,
-                        pointBackgroundColor: palette.red
-                    },
-                    {
-                        label: 'Ishmael',
-                        data: [26.32, 52.63, 21.05],
-                        backgroundColor: 'rgba(17, 138, 178, 0.2)',
-                        borderColor: palette.blue,
-                        pointBackgroundColor: palette.blue
-                    },
-                    {
-                        label: 'Starbuck',
-                        data: [29.26, 30.32, 40.43],
-                        backgroundColor: 'rgba(6, 214, 160, 0.2)',
-                        borderColor: palette.green,
-                        pointBackgroundColor: palette.green
-                    }
-                ]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false,
-                scales: {
-                    r: {
-                        angleLines: { display: true },
-                        suggestedMin: 0,
-                        suggestedMax: 60
-                    }
-                }
-            }
-        });
+    <div class="table-wrap">
+      <div class="table-head-bar">
+        <h3>Tabela Comparativa: 3 Obras do Corpus Gutenberg</h3>
+        <span>Dados reais de <code>reports/comparativo_livros.json</code></span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Obra</th>
+            <th class="num-right">Tokens</th>
+            <th class="num-right">Vocab. Único</th>
+            <th class="num-right">TTR</th>
+            <th class="num-right">Tokens/Sent.</th>
+            <th class="num-right">Pos %</th>
+            <th class="num-right">Neu %</th>
+            <th class="num-right">Neg %</th>
+            <th class="num-right">Compound</th>
+            <th class="num-right">Dens. Pers.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Moby Dick</strong></td>
+            <td class="num-right">260,819</td>
+            <td class="num-right">16,948</td>
+            <td class="num-right">7.76%</td>
+            <td class="num-right">25.93</td>
+            <td class="num-right t-pos">31.12%</td>
+            <td class="num-right t-neu">42.32%</td>
+            <td class="num-right t-neg">26.56%</td>
+            <td class="num-right mono">+0.0269</td>
+            <td class="num-right">5.67/1k</td>
+          </tr>
+          <tr>
+            <td><strong>Razão e Sensibilidade</strong></td>
+            <td class="num-right">141,576</td>
+            <td class="num-right">6,283</td>
+            <td class="num-right">5.20%</td>
+            <td class="num-right">28.32</td>
+            <td class="num-right t-pos">49.09%</td>
+            <td class="num-right t-neu">25.73%</td>
+            <td class="num-right t-neg">25.19%</td>
+            <td class="num-right mono">+0.1684</td>
+            <td class="num-right">15.52/1k</td>
+          </tr>
+          <tr>
+            <td><strong>Alice no País das Maravilhas</strong></td>
+            <td class="num-right">34,110</td>
+            <td class="num-right">2,569</td>
+            <td class="num-right">9.40%</td>
+            <td class="num-right">20.03</td>
+            <td class="num-right t-pos">30.24%</td>
+            <td class="num-right t-neu">44.74%</td>
+            <td class="num-right t-neg">25.01%</td>
+            <td class="num-right mono">+0.0290</td>
+            <td class="num-right">22.68/1k</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-        const sentimentArcCtx = document.getElementById('sentimentArcChart').getContext('2d');
-        new Chart(sentimentArcCtx, {
-            type: 'line',
-            data: {
-                labels: ["0-5%", "5-10%", "10-15%", "15-20%", "20-25%", "25-30%", "30-35%", "35-40%", "40-45%", "45-50%", "50-55%", "55-60%", "60-65%", "65-70%", "70-75%", "75-80%", "80-85%", "85-90%", "90-95%", "95-100%"],
-                datasets: [{
-                    label: 'Compound Médio (VADER)',
-                    data: [0.0283, 0.0708, 0.0668, 0.0067, 0.0954, 0.0857, 0.007, -0.0596, 0.0584, 0.026, 0.012, -0.0002, 0.042, 0.0444, 0.025, 0.0728, -0.0119, -0.0079, -0.0139, -0.0093],
-                    borderColor: palette.darkBlue,
-                    backgroundColor: 'rgba(17, 138, 178, 0.15)',
-                    fill: true,
-                    tension: 0.25,
-                    pointRadius: 4
-                }]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { title: { display: true, text: 'Compound Médio' } },
-                    x: { title: { display: true, text: 'Janela da Narrativa' } }
-                }
-            }
-        });
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Sentimento VADER Comparado (%)</h3>
+        <div class="viz-cap">Proporção de sentenças Positivas, Neutras e Negativas entre as 3 obras.</div>
+        <div class="chart-container"><canvas id="booksComparisonChart"></canvas></div>
+      </div>
+      <div class="viz-card">
+        <h3>Painel Comparativo Completo (Matplotlib)</h3>
+        <div class="viz-cap">Riqueza lexical, tamanho de sentença, sentimento e densidade de personagens.</div>
+        <div class="png-frame">
+          <img src="./assets/comparativo_livros.png" alt="Comparativo Quantitativo dos 3 Livros" />
+        </div>
+      </div>
+      <div class="viz-card">
+        <h3>Dispersão: Razão e Sensibilidade</h3>
+        <div class="viz-cap">Elinor, Marianne, Willoughby, Edward, Brandon e 5 termos temáticos.</div>
+        <div class="png-frame">
+          <img src="./assets/dispersao_austen-sense_txt.png" alt="Dispersão Lexical em Razão e Sensibilidade" />
+        </div>
+      </div>
+      <div class="viz-card">
+        <h3>Dispersão: Alice no País das Maravilhas</h3>
+        <div class="viz-cap">Alice, Hatter, Queen, Rabbit, Dormouse e 5 termos temáticos.</div>
+        <div class="png-frame">
+          <img src="./assets/dispersao_carroll-alice_txt.png" alt="Dispersão Lexical em Alice no País das Maravilhas" />
+        </div>
+      </div>
+      <div class="viz-card">
+        <h3>Arco de Sentimento: Razão e Sensibilidade</h3>
+        <div class="viz-cap">Evolução do compound VADER nas 20 fatias de Jane Austen.</div>
+        <div class="png-frame">
+          <img src="./assets/arco_sentimento_austen-sense_txt.png" alt="Arco de Sentimento em Razão e Sensibilidade" />
+        </div>
+      </div>
+      <div class="viz-card">
+        <h3>Arco de Sentimento: Alice no País das Maravilhas</h3>
+        <div class="viz-cap">Evolução do compound VADER nas 20 fatias de Lewis Carroll.</div>
+        <div class="png-frame">
+          <img src="./assets/arco_sentimento_carroll-alice_txt.png" alt="Arco de Sentimento em Alice no País das Maravilhas" />
+        </div>
+      </div>
+    </div>
 
-        function bubbleOptions() {
-            return {
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: true, position: 'bottom' },
-                    tooltip: {
-                        callbacks: {
-                            title: function(tooltipItems) {
-                                const item = tooltipItems[0];
-                                if (!item) return '';
-                                if (!item.chart.data.labels) return item.dataset.label || '';
-                                return item.chart.data.labels[item.dataIndex] || item.dataset.label || '';
-                            },
-                            label: function(ctx) {
-                                const raw = ctx.raw || {};
-                                const count = raw.count !== undefined ? raw.count : raw.r;
-                                return `${ctx.dataset.label}: ${count} ocorrências`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { display: false, min: 0, max: 10 },
-                    y: { display: false, min: 0, max: 10 }
-                }
-            };
+    <details class="hood">
+      <summary>Abrir o capô metodológico · Definições &amp; Relatórios Completos</summary>
+      <div class="hood-body">
+        <div class="eq">TTR = unique_vocab / alpha_tokens &nbsp;|&nbsp; Dens. Pers. = (character_mentions_total / alpha_tokens) * 1000</div>
+        <p>Relatórios narrativos completos no repositório:
+          <a href="https://github.com/mauriciofonmarques/estudo-de-NLP/blob/main/analise_melville-moby_dick_txt.md" target="_blank" rel="noreferrer" style="color: var(--accent-sky);">Moby Dick (.md) ↗</a> ·
+          <a href="https://github.com/mauriciofonmarques/estudo-de-NLP/blob/main/analise_austen-sense_txt.md" target="_blank" rel="noreferrer" style="color: var(--accent-sky);">Razão e Sensibilidade (.md) ↗</a> ·
+          <a href="https://github.com/mauriciofonmarques/estudo-de-NLP/blob/main/analise_carroll-alice_txt.md" target="_blank" rel="noreferrer" style="color: var(--accent-sky);">Alice (.md) ↗</a> ·
+          <a href="https://github.com/mauriciofonmarques/estudo-de-NLP/blob/main/reports/comparativo_livros.json" target="_blank" rel="noreferrer" style="color: var(--accent-sky);">comparativo_livros.json ↗</a>
+        </p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p><strong style="color: var(--text);">MaurícioLab · <code>estudo-de-NLP</code></strong> — Métricas reais geradas em Python, NLTK (VADER &amp; POS Tagging), Matplotlib e Chart.js</p>
+    <p style="margin-top: 10px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;">
+      <a href="https://github.com/mauriciofonmarques/estudo-de-NLP" target="_blank" rel="noreferrer">GitHub (código &amp; 26 testes) ↗</a>
+      <a href="https://mauriciolab.web.app/?utm_source=estudo_nlp&utm_medium=footer" style="color: var(--muted);">MaurícioLab ↗</a>
+      <a href="https://mauriciomarques.web.app/?utm_source=estudo_nlp&utm_medium=footer" style="color: var(--muted);">Portfólio ↗</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+// 1. Browser-only Ambient Canvas & Chart.js Dark-Mode Defaults (guarded for Node test sandbox)
+if (typeof window !== 'undefined' && typeof document.querySelector === 'function') {
+  if (typeof Chart !== 'undefined' && Chart.defaults) {
+    Chart.defaults.color = '#9ca8a1';
+    Chart.defaults.borderColor = 'rgba(244, 244, 241, 0.10)';
+    Chart.defaults.font.family = "'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif";
+  }
+
+  (function initAmbientCanvas() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const canvas = document.getElementById('bg-canvas');
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, t = 0;
+    const nodes = Array.from({ length: 30 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 41) % 100) / 100,
+      vx: (((i * 19) % 11) - 5) * 0.00007,
+      vy: (((i * 29) % 11) - 5) * 0.00007,
+      r: 1.3 + (i % 3) * 0.8,
+      indigo: i % 3 !== 0
+    }));
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function frame() {
+      t += 0.004;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle drifting lexical wave silhouettes
+      for (let k = 0; k < 2; k++) {
+        ctx.beginPath();
+        const baseY = k === 0 ? h * 0.56 : h * 0.68;
+        for (let x = 0; x <= w; x += 18) {
+          const nx = x / w;
+          const wave = Math.sin(nx * 10 + t * (1.1 + k * 0.35)) * (26 + k * 10)
+                     + Math.cos(nx * 22 - t * 0.8) * 9;
+          const y = baseY + wave;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
+        ctx.strokeStyle = k === 0 ? 'rgba(99, 102, 241, 0.22)' : 'rgba(56, 189, 248, 0.11)';
+        ctx.lineWidth = k === 0 ? 1.8 : 1.1;
+        ctx.stroke();
+      }
 
-        const ahabPersonalityCtx = document.getElementById('ahabPersonalityChart').getContext('2d');
-        new Chart(ahabPersonalityCtx, {
-            type: 'bubble',
-            plugins: [bubbleLabelsPlugin],
-            data: {
-                datasets: [{"label": "old", "data": [{"x": 2.5, "y": 7.2, "r": 33.0, "count": 19}], "backgroundColor": "#FF6B6B"}, {"label": "wild", "data": [{"x": 5.0, "y": 4.2, "r": 19.7, "count": 5}], "backgroundColor": "#073B4C"}, {"label": "cried", "data": [{"x": 7.5, "y": 7.0, "r": 19.7, "count": 5}], "backgroundColor": "#FFD166"}, {"label": "full", "data": [{"x": 3.5, "y": 2.4, "r": 18.8, "count": 4}], "backgroundColor": "#118AB2"}, {"label": "such", "data": [{"x": 7.2, "y": 2.6, "r": 18.8, "count": 4}], "backgroundColor": "#06D6A0"}]
-            },
-            options: bubbleOptions()
-        });
+      // Lexical constellation nodes
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if (a.x < 0 || a.x > 1) a.vx *= -1;
+        if (a.y < 0 || a.y > 1) a.vy *= -1;
+        const ax = a.x * w, ay = a.y * h;
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const bx = b.x * w, by = b.y * h;
+          const dist = Math.hypot(ax - bx, ay - by);
+          if (dist < 170) {
+            ctx.beginPath();
+            ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+            ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - dist / 170) * 0.14})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(ax, ay, a.r, 0, Math.PI * 2);
+        ctx.fillStyle = a.indigo ? 'rgba(129, 140, 248, 0.36)' : 'rgba(56, 189, 248, 0.28)';
+        ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+}
 
-        const ishmaelPersonalityCtx = document.getElementById('ishmaelPersonalityChart').getContext('2d');
-        new Chart(ishmaelPersonalityCtx, {
-            type: 'bubble',
-            plugins: [bubbleLabelsPlugin],
-            data: {
-                datasets: [{"label": "dear", "data": [{"x": 2.5, "y": 7.0, "r": 20, "count": 1}], "backgroundColor": "#FF6B6B"}, {"label": "sure", "data": [{"x": 5.0, "y": 4.8, "r": 20, "count": 1}], "backgroundColor": "#073B4C"}, {"label": "last", "data": [{"x": 7.5, "y": 7.2, "r": 20, "count": 1}], "backgroundColor": "#FFD166"}, {"label": "same", "data": [{"x": 3.2, "y": 2.5, "r": 20, "count": 1}], "backgroundColor": "#118AB2"}, {"label": "magnanimous", "data": [{"x": 7.3, "y": 2.6, "r": 20, "count": 1}], "backgroundColor": "#06D6A0"}]
-            },
-            options: bubbleOptions()
-        });
+// 2. Synchronous Chart.js Instantiations (Node sandbox + Browser compatible)
+const palette = {
+  indigo: '#6366f1',
+  indigoBright: '#818cf8',
+  sky: '#38bdf8',
+  pos: '#34d399',
+  neu: '#94a3b8',
+  neg: '#fb7185',
+  amber: '#fbbf24',
+  slateDark: '#1e293b',
+  grid: 'rgba(244, 244, 241, 0.09)',
+  tick: '#9ca8a1',
+  text: '#f4f4f1'
+};
 
-        const booksComparisonCtx = document.getElementById('booksComparisonChart').getContext('2d');
-        new Chart(booksComparisonCtx, {
-            type: 'bar',
-            data: {
-                labels: ["Moby Dick", "Raz\u00e3o e Sensibilidade", "Alice no Pa\u00eds das Maravilhas"],
-                datasets: [
-                    {
-                        label: 'Positivo (%)',
-                        data: [31.12, 49.09, 30.24],
-                        backgroundColor: palette.green
-                    },
-                    {
-                        label: 'Neutro (%)',
-                        data: [42.32, 25.73, 44.74],
-                        backgroundColor: palette.lightGray
-                    },
-                    {
-                        label: 'Negativo (%)',
-                        data: [26.56, 25.19, 25.01],
-                        backgroundColor: palette.red
-                    }
-                ]
-            },
-            options: {
-                ...mandatoryTooltipOptions,
-                maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, max: 100, title: { display: true, text: 'Sentenças (%)' } }
-                }
-            }
-        });
-    </script>
+const darkLegend = {
+  labels: { color: palette.text, padding: 14, boxWidth: 12 }
+};
+
+const mandatoryTooltipOptions = {
+  plugins: {
+    legend: darkLegend,
+    tooltip: {
+      backgroundColor: 'rgba(9, 11, 18, 0.96)',
+      titleColor: palette.text,
+      bodyColor: '#e5e5e0',
+      borderColor: 'rgba(99, 102, 241, 0.45)',
+      borderWidth: 1,
+      callbacks: {
+        title: function(tooltipItems) {
+          const item = tooltipItems[0];
+          if (!item) return '';
+          if (!item.chart.data.labels) return item.dataset.label || '';
+          const label = item.chart.data.labels[item.dataIndex];
+          if (Array.isArray(label)) {
+            return label.join(' ');
+          }
+          return label || item.dataset.label || '';
+        }
+      }
+    }
+  }
+};
+
+const bubbleLabelsPlugin = {
+  id: 'bubbleLabels',
+  afterDatasetsDraw(chart) {
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 11px "Space Grotesk", sans-serif';
+    chart.data.datasets.forEach((dataset, dsIndex) => {
+      const meta = chart.getDatasetMeta(dsIndex);
+      if (meta.hidden) return;
+      meta.data.forEach((element, idx) => {
+        const raw = dataset.data[idx] || {};
+        const count = raw.count !== undefined ? raw.count : '';
+        const text = count !== '' ? `${dataset.label} (${count})` : dataset.label;
+        ctx.fillStyle = '#f3f5fc';
+        ctx.strokeStyle = 'rgba(7, 10, 24, 0.92)';
+        ctx.lineWidth = 3.5;
+        const dy = ((element.options && element.options.radius) || raw.r || 20) + 13;
+        ctx.strokeText(text, element.x, element.y + dy);
+        ctx.fillText(text, element.x, element.y + dy);
+      });
+    });
+    ctx.restore();
+  }
+};
+
+const termFrequencyCtx = document.getElementById('termFrequencyChart').getContext('2d');
+new Chart(termFrequencyCtx, {
+  type: 'bar',
+  data: {
+    labels: ["whale", "one", "like", "upon", "man", "ship", "ahab", "ye", "sea", "old"],
+    datasets: [{
+      label: 'Frequência dos Termos',
+      data: [1226, 921, 647, 566, 527, 518, 511, 472, 455, 450],
+      backgroundColor: [
+        palette.indigo, palette.indigoBright, palette.sky, palette.pos, palette.amber,
+        palette.indigo, palette.indigoBright, palette.sky, palette.pos, palette.neg
+      ],
+      borderColor: 'rgba(244, 244, 241, 0.16)',
+      borderWidth: 1,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: palette.text }
+      }
+    },
+    plugins: {
+      ...mandatoryTooltipOptions.plugins,
+      legend: { display: false }
+    }
+  }
+});
+
+const lexicalDispersionCtx = document.getElementById('lexicalDispersionChart').getContext('2d');
+new Chart(lexicalDispersionCtx, {
+  type: 'line',
+  data: {
+    labels: ["0-17%", "17-33%", "33-50%", "50-67%", "67-83%", "83-100%"],
+    datasets: [
+      {
+        label: 'Ahab',
+        data: [19, 106, 69, 22, 66, 229],
+        borderColor: palette.neg,
+        backgroundColor: 'transparent',
+        tension: 0.2,
+        pointRadius: 4
+      },
+      {
+        label: 'whale',
+        data: [111, 229, 196, 358, 205, 127],
+        borderColor: palette.indigoBright,
+        backgroundColor: 'transparent',
+        tension: 0.2,
+        pointRadius: 4
+      },
+      {
+        label: 'sea',
+        data: [89, 59, 83, 67, 53, 104],
+        borderColor: palette.sky,
+        backgroundColor: 'transparent',
+        tension: 0.2,
+        pointRadius: 4
+      },
+      {
+        label: 'ship',
+        data: [78, 85, 100, 79, 80, 96],
+        borderColor: palette.pos,
+        backgroundColor: 'transparent',
+        tension: 0.2,
+        pointRadius: 4
+      }
+    ]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick },
+        title: { display: true, text: 'Ocorrências na Janela', color: palette.tick }
+      },
+      x: {
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick },
+        title: { display: true, text: 'Progresso da Narrativa', color: palette.tick }
+      }
+    }
+  }
+});
+
+const overallSentimentCtx = document.getElementById('overallSentimentChart').getContext('2d');
+new Chart(overallSentimentCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Positivo', 'Neutro', 'Negativo'],
+    datasets: [{
+      data: [31.12, 42.32, 26.56],
+      backgroundColor: [palette.pos, palette.neu, palette.neg],
+      borderColor: '#0c101c',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false
+  }
+});
+
+const endingSentimentCtx = document.getElementById('endingSentimentChart').getContext('2d');
+new Chart(endingSentimentCtx, {
+  type: 'pie',
+  data: {
+    labels: ['Positivo', 'Neutro', 'Negativo'],
+    datasets: [{
+      data: [24.95, 48.11, 26.94],
+      backgroundColor: [palette.pos, palette.neu, palette.neg],
+      borderColor: '#0c101c',
+      borderWidth: 2
+    }]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false
+  }
+});
+
+const characterSentimentCtx = document.getElementById('characterSentimentChart').getContext('2d');
+new Chart(characterSentimentCtx, {
+  type: 'radar',
+  data: {
+    labels: ['Positivo (%)', 'Neutro (%)', 'Negativo (%)'],
+    datasets: [
+      {
+        label: 'Ahab',
+        data: [31.3, 29.83, 38.87],
+        backgroundColor: 'rgba(251, 113, 133, 0.20)',
+        borderColor: palette.neg,
+        pointBackgroundColor: palette.neg
+      },
+      {
+        label: 'Ishmael',
+        data: [26.32, 52.63, 21.05],
+        backgroundColor: 'rgba(56, 189, 248, 0.20)',
+        borderColor: palette.sky,
+        pointBackgroundColor: palette.sky
+      },
+      {
+        label: 'Starbuck',
+        data: [29.26, 30.32, 40.43],
+        backgroundColor: 'rgba(129, 140, 248, 0.20)',
+        borderColor: palette.indigoBright,
+        pointBackgroundColor: palette.indigoBright
+      }
+    ]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false,
+    scales: {
+      r: {
+        angleLines: { display: true, color: palette.grid },
+        grid: { color: palette.grid },
+        pointLabels: { color: palette.text, font: { size: 11 } },
+        ticks: { color: palette.tick, backdropColor: 'transparent' },
+        suggestedMin: 0,
+        suggestedMax: 60
+      }
+    }
+  }
+});
+
+const sentimentArcCtx = document.getElementById('sentimentArcChart').getContext('2d');
+new Chart(sentimentArcCtx, {
+  type: 'line',
+  data: {
+    labels: ["0-5%", "5-10%", "10-15%", "15-20%", "20-25%", "25-30%", "30-35%", "35-40%", "40-45%", "45-50%", "50-55%", "55-60%", "60-65%", "65-70%", "70-75%", "75-80%", "80-85%", "85-90%", "90-95%", "95-100%"],
+    datasets: [{
+      label: 'Compound Médio (VADER)',
+      data: [0.0283, 0.0708, 0.0668, 0.0067, 0.0954, 0.0857, 0.007, -0.0596, 0.0584, 0.026, 0.012, -0.0002, 0.042, 0.0444, 0.025, 0.0728, -0.0119, -0.0079, -0.0139, -0.0093],
+      borderColor: palette.indigoBright,
+      backgroundColor: 'rgba(99, 102, 241, 0.18)',
+      pointBackgroundColor: palette.sky,
+      fill: true,
+      tension: 0.25,
+      pointRadius: 4
+    }]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick },
+        title: { display: true, text: 'Compound Médio', color: palette.tick }
+      },
+      x: {
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick, maxRotation: 45, minRotation: 30 },
+        title: { display: true, text: 'Janela da Narrativa', color: palette.tick }
+      }
+    }
+  }
+});
+
+function bubbleOptions() {
+  return {
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'bottom', labels: { color: palette.text, padding: 14, boxWidth: 12 } },
+      tooltip: {
+        backgroundColor: 'rgba(9, 11, 18, 0.96)',
+        titleColor: palette.text,
+        bodyColor: '#e5e5e0',
+        borderColor: 'rgba(99, 102, 241, 0.45)',
+        borderWidth: 1,
+        callbacks: {
+          title: function(tooltipItems) {
+            const item = tooltipItems[0];
+            if (!item) return '';
+            if (!item.chart.data.labels) return item.dataset.label || '';
+            return item.chart.data.labels[item.dataIndex] || item.dataset.label || '';
+          },
+          label: function(ctx) {
+            const raw = ctx.raw || {};
+            const count = raw.count !== undefined ? raw.count : raw.r;
+            return `${ctx.dataset.label}: ${count} ocorrências`;
+          }
+        }
+      }
+    },
+    scales: {
+      x: { display: false, min: 0, max: 10 },
+      y: { display: false, min: 0, max: 10 }
+    }
+  };
+}
+
+const ahabPersonalityCtx = document.getElementById('ahabPersonalityChart').getContext('2d');
+new Chart(ahabPersonalityCtx, {
+  type: 'bubble',
+  plugins: [bubbleLabelsPlugin],
+  data: {
+    datasets: [
+      { label: 'old', data: [{ x: 2.5, y: 7.2, r: 33.0, count: 19 }], backgroundColor: 'rgba(251, 113, 133, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'wild', data: [{ x: 5.0, y: 4.2, r: 19.7, count: 5 }], backgroundColor: 'rgba(99, 102, 241, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'cried', data: [{ x: 7.5, y: 7.0, r: 19.7, count: 5 }], backgroundColor: 'rgba(251, 191, 36, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'full', data: [{ x: 3.5, y: 2.4, r: 18.8, count: 4 }], backgroundColor: 'rgba(56, 189, 248, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'such', data: [{ x: 7.2, y: 2.6, r: 18.8, count: 4 }], backgroundColor: 'rgba(52, 211, 153, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 }
+    ]
+  },
+  options: bubbleOptions()
+});
+
+const ishmaelPersonalityCtx = document.getElementById('ishmaelPersonalityChart').getContext('2d');
+new Chart(ishmaelPersonalityCtx, {
+  type: 'bubble',
+  plugins: [bubbleLabelsPlugin],
+  data: {
+    datasets: [
+      { label: 'dear', data: [{ x: 2.5, y: 7.0, r: 20, count: 1 }], backgroundColor: 'rgba(251, 113, 133, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'sure', data: [{ x: 5.0, y: 4.8, r: 20, count: 1 }], backgroundColor: 'rgba(99, 102, 241, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'last', data: [{ x: 7.5, y: 7.2, r: 20, count: 1 }], backgroundColor: 'rgba(251, 191, 36, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'same', data: [{ x: 3.2, y: 2.5, r: 20, count: 1 }], backgroundColor: 'rgba(56, 189, 248, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 },
+      { label: 'magnanimous', data: [{ x: 7.3, y: 2.6, r: 20, count: 1 }], backgroundColor: 'rgba(52, 211, 153, 0.85)', borderColor: '#f4f4f1', borderWidth: 1 }
+    ]
+  },
+  options: bubbleOptions()
+});
+
+const booksComparisonCtx = document.getElementById('booksComparisonChart').getContext('2d');
+new Chart(booksComparisonCtx, {
+  type: 'bar',
+  data: {
+    labels: ["Moby Dick", "Raz\u00e3o e Sensibilidade", "Alice no Pa\u00eds das Maravilhas"],
+    datasets: [
+      {
+        label: 'Positivo (%)',
+        data: [31.12, 49.09, 30.24],
+        backgroundColor: palette.pos,
+        borderRadius: 5
+      },
+      {
+        label: 'Neutro (%)',
+        data: [42.32, 25.73, 44.74],
+        backgroundColor: palette.neu,
+        borderRadius: 5
+      },
+      {
+        label: 'Negativo (%)',
+        data: [26.56, 25.19, 25.01],
+        backgroundColor: palette.neg,
+        borderRadius: 5
+      }
+    ]
+  },
+  options: {
+    ...mandatoryTooltipOptions,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        grid: { color: palette.grid },
+        ticks: { color: palette.tick },
+        title: { display: true, text: 'Sentenças (%)', color: palette.tick }
+      },
+      x: {
+        grid: { display: false },
+        ticks: { color: palette.text }
+      }
+    }
+  }
+});
+</script>
 </body>
 </html>
