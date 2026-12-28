@@ -58,7 +58,7 @@
     .top-header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 50;
       backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      background: rgba(6, 9, 7, 0.82);
+      background: rgba(7, 10, 24, 0.86);
       border-bottom: 1px solid var(--border);
     }
     .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
@@ -70,7 +70,7 @@
     .nav-links a { text-decoration: none; color: inherit; transition: color 0.15s; white-space: nowrap; }
     .nav-links a:hover { color: var(--accent-bright); }
 
-    .header-right { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-right { display: inline-flex; align-items: center; gap: 10px; flex-wrap: nowrap; white-space: nowrap; flex-shrink: 0; }
     .lang-switch { display: inline-flex; align-items: center; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: rgba(7, 10, 24, 0.85); }
     .lang-btn { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s ease; }
     .lang-btn.active { background: rgba(99, 102, 241, 0.25); color: var(--accent-bright); }
@@ -336,7 +336,6 @@
         <button type="button" class="lang-btn active" data-lang="pt">PT</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
       </div>
-      <span class="pill pill-indigo">Gutenberg · NLTK + VADER</span>
       <a class="pill pill-bw" href="https://github.com/mauriciofonmarques/estudo-de-NLP" target="_blank" rel="noreferrer">GitHub ↗</a>
     </div>
   </div>
