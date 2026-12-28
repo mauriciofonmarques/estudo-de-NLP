@@ -8,6 +8,11 @@
 
 Repositório de estudo prático de **Processamento de Linguagem Natural (PLN)** em Python, composto por **10 lições didáticas** baseadas em *Natural Language Processing with Python* (NLTK) e por um **pipeline modular de análise literária** aplicado a três obras do corpus Gutenberg (*Moby Dick*, *Razão e Sensibilidade* e *Alice no País das Maravilhas*).
 
+- **Infográfico interativo (ao vivo):** [mauriciofonmarques.github.io/estudo-de-NLP](https://mauriciofonmarques.github.io/estudo-de-NLP/)
+- **Notebook principal:** [`analise_literaria.ipynb`](analise_literaria.ipynb)
+- **Pipeline modular:** [`src/analise_literaria.py`](src/analise_literaria.py) e [`analise_literaria.py`](analise_literaria.py)
+- **Código do resumo visual:** [`docs/index.html`](docs/index.html) e [`resumo.html`](resumo.html)
+
 ---
 
 ## Visão Geral do Projeto
